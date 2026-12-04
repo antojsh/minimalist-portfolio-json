@@ -27,6 +27,7 @@ import {
 } from "@/lib/ley-rescate";
 import { formatCOP, formatNumber } from "@/lib/uvt";
 import { articleJsonLd, longDate } from "@/lib/seo";
+import { IMPACTO_RESCATE_PATH, SENADO } from "@/lib/impacto-rescate";
 
 const pct = (value: number) => `${(value * 100).toLocaleString("es-CO", { maximumFractionDigits: 1 })} %`;
 const num = (value: number, digits = 1) => value.toLocaleString("es-CO", { maximumFractionDigits: digits });
@@ -58,7 +59,7 @@ const tableRows = (table: typeof TABLE_241_NOW) =>
 const faqs = [
     {
         question: "¿La Ley de Rescate Económico ya es ley?",
-        answer: "No. Es el Proyecto de Ley 477 de 2026, radicado en la Cámara el 29 de octubre de 2026. El Gobierno pidió trámite de urgencia para que las comisiones económicas de Cámara y Senado lo discutan juntas. Para que rija en 2027 debe aprobarse antes de que termine la legislatura, el 16 de diciembre, y en el camino el Congreso puede cambiarlo.",
+        answer: RESCATE_STATUS.detail,
     },
     {
         question: "¿Cuándo empezaría a aplicar?",
@@ -156,7 +157,10 @@ const funding = [
             </p>
             <div class:list={["status", { law: RESCATE_STATUS.isLaw }]}>
                 <span class="status-dot" aria-hidden="true"></span>
-                <p><strong>{RESCATE_STATUS.label}.</strong> {RESCATE_STATUS.detail}</p>
+                <div>
+                    <p><strong>Versión del 29 de octubre.</strong> Este artículo y sus calculadoras describen el proyecto original.</p>
+                    <p>{RESCATE_STATUS.detail} <a href={IMPACTO_RESCATE_PATH}>Simula tu caso con la ponencia de diciembre</a>.</p>
+                </div>
             </div>
         </header>
 
@@ -1039,17 +1043,15 @@ const funding = [
         <section id="tramite" aria-labelledby="tramite-titulo">
             <header class="head">
                 <h2 id="tramite-titulo">Así va el trámite</h2>
-                <p>Para que rija en 2027, el Congreso tiene que votarla antes del 16 de diciembre.</p>
+                <p>El trámite en comisiones conjuntas concluyó el 4 de diciembre. <a href={SENADO}>Informe del Senado</a>.</p>
             </header>
             <ol class="timeline">
                 <li class="done"><time>7 ago 2026</time><p>De la Espriella se posesiona y anuncia una reforma para simplificar los impuestos.</p></li>
                 <li class="done"><time>Ago 2026</time><p>Hacienda revela un déficit de {num(FISCAL.deficit2027)}&nbsp;% del PIB para 2027 sin ajuste.</p></li>
                 <li class="done"><time>29 oct 2026</time><p>Se radica el proyecto de ley 477 de 2026 en la Cámara.</p></li>
                 <li class="done"><time>3 nov 2026</time><p>El Gobierno pide trámite de urgencia: comisiones económicas conjuntas.</p></li>
-                <li><time>Nov 2026</time><p>Primer debate en las comisiones terceras y cuartas de Cámara y Senado.</p></li>
-                <li><time>16 dic 2026</time><p>Último día de la legislatura para aprobarla en plenarias.</p></li>
-                <li><time>1 ene 2027</time><p>Si se aprueba: arrancan los cambios en salud, parafiscales y vicios.</p></li>
-                <li><time>1 ene 2028</time><p>Llega el IVA de la canasta y empieza EfectIVA.</p></li>
+                <li class="done"><time>4 dic 2026</time><p>El proyecto pasa el primer debate en comisiones económicas conjuntas.</p></li>
+                <li><time>Pendiente</time><p>Debate en plenarias y sanción presidencial.</p></li>
             </ol>
         </section>
 

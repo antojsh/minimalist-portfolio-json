@@ -1,0 +1,128 @@
+---
+import type { Escenario, Campo } from "@/lib/escenarios-rescate";
+import { formatNumber } from "@/lib/uvt";
+
+interface Props {
+    escenario: Escenario;
+}
+
+const { escenario } = Astro.props;
+const valoresEjemplo = Object.fromEntries(escenario.campos.map((campo) => [campo.id, campo.ejemplo]));
+const resultadoEjemplo = escenario.calcular(valoresEjemplo);
+
+const valorInicial = (campo: Campo) => {
+    if (campo.tipo === "opcion") return String(campo.ejemplo);
+    if (campo.tipo === "pesos") return formatNumber(campo.ejemplo);
+    return String(campo.ejemplo);
+};
+---
+
+<article id={escenario.id} class="rescate-scenario" data-rescate-scenario={escenario.id} aria-labelledby={`${escenario.id}-titulo`}>
+    <header>
+        <h3 id={`${escenario.id}-titulo`}>{escenario.titulo}</h3>
+        <p>{escenario.descripcion}</p>
+    </header>
+
+    <form class="rescate-scenario-fields" data-rescate-fields novalidate>
+        {escenario.campos.map((campo) => (
+            <div class="rescate-scenario-field">
+                <label for={`${escenario.id}-${campo.id}`}>{campo.etiqueta}</label>
+                {campo.tipo === "opcion" ? (
+                    <select id={`${escenario.id}-${campo.id}`} class="rescate-amount" data-rescate-field={campo.id}>
+                        {campo.opciones?.map((opcion) => (
+                            <option value={opcion.valor} selected={opcion.valor === campo.ejemplo}>{opcion.etiqueta}</option>
+                        ))}
+                    </select>
+                ) : (
+                    <input
+                        id={`${escenario.id}-${campo.id}`}
+                        class="rescate-amount"
+                        data-rescate-field={campo.id}
+                        type={campo.tipo === "pesos" ? "text" : "number"}
+                        inputmode={campo.tipo === "pesos" && (campo.minimo ?? 0) >= 0 ? "numeric" : undefined}
+                        autocomplete="off"
+                        value={valorInicial(campo)}
+                        min={campo.tipo === "numero" ? campo.minimo : undefined}
+                        max={campo.tipo === "numero" ? campo.maximo : undefined}
+                        step={campo.tipo === "numero" ? campo.paso ?? "any" : undefined}
+                        maxlength={campo.tipo === "pesos" ? 23 : undefined}
+                    />
+                )}
+            </div>
+        ))}
+    </form>
+
+    <div class="rescate-scenario-output" data-rescate-output>
+        <p data-rescate-error role="status" hidden>Revisa los campos marcados para calcular el resultado.</p>
+        <output aria-atomic="true">
+            <span data-rescate-etiqueta>{resultadoEjemplo.etiqueta}</span>
+            <strong data-rescate-cifra>{resultadoEjemplo.cifra}</strong>
+            <span data-rescate-detalle>{resultadoEjemplo.detalle}</span>
+        </output>
+    </div>
+
+    <a class="rescate-scenario-source" data-rescate-source href={escenario.fuente.href} target="_blank" rel="noopener noreferrer">
+        {escenario.fuente.etiqueta}
+    </a>
+</article>
+
+<script>
+    import { escenarios, type Campo } from "@/lib/escenarios-rescate";
+    import { readRescatePesos } from "@/lib/impacto-rescate";
+    import { formatNumber } from "@/lib/uvt";
+
+    function leerCampo(campo: Campo, entrada: HTMLInputElement | HTMLSelectElement) {
+        if (campo.tipo === "pesos") return readRescatePesos(entrada.value, campo.minimo, campo.maximo);
+        if (!entrada.value || !entrada.validity.valid) return null;
+        const valor = Number(entrada.value);
+        if (campo.tipo === "opcion" && !campo.opciones?.some((opcion) => opcion.valor === valor)) return null;
+        return Number.isFinite(valor) ? valor : null;
+    }
+
+    const instancias = document.querySelectorAll<HTMLElement>("[data-rescate-scenario]");
+
+    for (const tarjeta of instancias) {
+        const escenario = escenarios.find(({ id }) => id === tarjeta.dataset.rescateScenario);
+        const formulario = tarjeta.querySelector<HTMLFormElement>("[data-rescate-fields]");
+        const error = tarjeta.querySelector<HTMLElement>("[data-rescate-error]");
+        const resultado = tarjeta.querySelector("output");
+        const cifra = tarjeta.querySelector<HTMLElement>("[data-rescate-cifra]");
+        const etiqueta = tarjeta.querySelector<HTMLElement>("[data-rescate-etiqueta]");
+        const detalle = tarjeta.querySelector<HTMLElement>("[data-rescate-detalle]");
+        if (!escenario || !formulario || !error || !resultado || !cifra || !etiqueta || !detalle) continue;
+
+        const campos = escenario.campos.map((campo) => ({
+            campo,
+            entrada: formulario.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-rescate-field="${campo.id}"]`)!,
+        }));
+
+        const actualizar = () => {
+            const valores: Record<string, number> = {};
+            for (const { campo, entrada } of campos) {
+                const valor = leerCampo(campo, entrada);
+                entrada.setAttribute("aria-invalid", String(valor === null));
+                if (valor !== null) valores[campo.id] = valor;
+            }
+            const validos = Object.keys(valores).length === campos.length;
+            error.hidden = validos;
+            resultado.hidden = !validos;
+            if (!validos) return;
+
+            const datos = escenario.calcular(valores);
+            etiqueta.textContent = datos.etiqueta;
+            cifra.textContent = datos.cifra;
+            detalle.textContent = datos.detalle;
+        };
+
+        formulario.addEventListener("input", actualizar);
+        formulario.addEventListener("change", actualizar);
+        formulario.addEventListener("submit", (evento) => evento.preventDefault());
+        for (const { campo, entrada } of campos) {
+            if (campo.tipo !== "pesos") continue;
+            entrada.addEventListener("blur", () => {
+                const valor = leerCampo(campo, entrada);
+                if (valor !== null) entrada.value = formatNumber(valor);
+            });
+        }
+    }
+</script>

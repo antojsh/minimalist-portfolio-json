@@ -17,6 +17,7 @@ import { dayFor, getCity } from "@/lib/pico-y-placa";
 import { todayInColombia } from "@/lib/festivos";
 import { DECLARATION_YEAR, deadlines } from "@/lib/renta";
 import { getUvt as getTaxUnit, isNextUvtKnown, NEXT_UVT } from "@/lib/uvt";
+import { IMPACTO_RESCATE_PATH } from "@/lib/impacto-rescate";
 const YEAR = Number(REVIEW.slice(0, 4));
 const wage = getMinimumWage(YEAR);
 const prima = calculatePrima({ salary: wage.salary, transport: true, start: `${YEAR}-07-01`, end: `${YEAR}-12-31`, wage });
@@ -119,8 +120,16 @@ const groups: { title: string; intro: string; tools: Tool[] }[] = [
     },
     {
         title: "Impuestos",
-        intro: "Renta, retención, UVT, IVA y 4x1000 con las normas vigentes en Colombia.",
+        intro: "Consulta las normas vigentes en Colombia y simula el impacto de la reforma tributaria en trámite.",
         tools: [
+            {
+                href: IMPACTO_RESCATE_PATH,
+                title: "Ley de Rescate Económico",
+                text: "Simula cambios en salud y renta, subsidio familiar, compras, bebidas, transporte, patrimonio e impuestos de empresas.",
+                preview: "5 temas",
+                caption: "para simular el proyecto",
+                tone: "green",
+            },
             {
                 href: "/declarar-renta",
                 title: "¿Debo declarar renta?",

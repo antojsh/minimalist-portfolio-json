@@ -1,0 +1,125 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Topbar from "@/components/tool/Topbar.astro";
+import Colophon from "@/components/tool/Colophon.astro";
+import RescateEscenario from "@/components/tool/RescateEscenario.astro";
+import RescateIngreso from "@/components/tool/RescateIngreso.astro";
+import "@/styles/tools.css";
+import "@/styles/impacto-rescate.css";
+import { CAMARA, IMPACTO_RESCATE_PATH, IMPACTO_RESCATE_REVIEW, MINIMO, PONENCIA, SENADO,
+    TOPE_DECLARAR_PONENCIA, TOPE_DECLARAR_VIGENTE, contrastes } from "@/lib/impacto-rescate";
+import { UVT_2026 } from "@/lib/ley-rescate";
+import { gruposRescate } from "@/lib/escenarios-rescate";
+import { formatCOP } from "@/lib/uvt";
+import { longDate, toolJsonLd } from "@/lib/seo";
+
+const title = "Calculadora de la Ley de Rescate Económico de Colombia";
+const description = "Simula el impacto de la Ley de Rescate Económico de Colombia en salud, renta, subsidio familiar, compras, bebidas, SOAT, combustibles, patrimonio e impuestos empresariales.";
+const image = "/og/ley-de-rescate-economico.png";
+const sources = [
+    { href: CAMARA, label: "Expediente de la Cámara" },
+    { href: SENADO, label: "Votación en el Senado" },
+    { href: PONENCIA, label: "Ponencia del 2 de diciembre" },
+    { href: "https://normograma.dian.gov.co/dian/compilacion/docs/resolucion_dian_0238_2025.htm", label: "UVT 2026 (DIAN)" },
+    { href: "https://dapre.presidencia.gov.co/normativa/normativa/DECRETO%20No.%200159%20DEL%2019%20DE%20FEBRERO%20DE%202026.pdf", label: "Salario mínimo 2026" },
+    { href: "https://www.ugpp.gov.co/seguridad-social-trabajadores-independientes/", label: "Aportes del independiente (UGPP)" },
+    { href: "https://normograma.dian.gov.co/dian/compilacion/docs/oficio_dian_3474_2019.htm", label: "Exclusión de IVA para equipos (DIAN)" },
+    { href: "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=200084", label: "SOAT diferencial (Decreto 2497 de 2022)" },
+    { href: "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=6778", label: "Subsidio familiar vigente (Ley 789 de 2002)" },
+    { href: "https://normograma.dian.gov.co/dian/compilacion/docs/resolucion_dian_0247_2025.htm", label: "Bebidas azucaradas 2026 (DIAN)" },
+    { href: "https://normograma.dian.gov.co/dian/compilacion/docs/oficio_dian_21231_2023.htm", label: "Compras internacionales y exclusiones (DIAN)" },
+    { href: "https://normograma.dian.gov.co/dian/compilacion/docs/ley_2277_2022.htm", label: "Régimen de patrimonio, arts. 35–39 (Ley 2277 de 2022)" },
+];
+const faqs = [
+    { question: "¿Ya me pueden cobrar estos cambios?", answer: "El proyecto pasó el primer debate el 4 de diciembre de 2026. A este corte faltan las plenarias y la sanción presidencial. La simulación usa la ponencia mayoritaria del 2 de diciembre, a la espera del texto consolidado de la votación." },
+    { question: "¿Cómo se calcula el impacto?", answer: `La comparación usa el salario mínimo de 2026 (${formatCOP(MINIMO)}) y la UVT de 2026 (${formatCOP(UVT_2026)}) en ambos escenarios. En renta se asumen doce sueldos iguales como único ingreso, aportes obligatorios y la exención laboral del 25 % con su tope. Prima, otros pagos, deducciones y retenciones podrían cambiar la liquidación real.` },
+    { question: "¿Qué significa superar el tope para declarar?", answer: `La referencia de ingresos brutos pasa de ${formatCOP(TOPE_DECLARAR_VIGENTE)} a ${formatCOP(TOPE_DECLARAR_PONENCIA)} al año en pesos de 2026. La ponencia añade un criterio de más de 720 UVT de renta líquida gravable. Patrimonio bruto, consumos, consignaciones y responsabilidad de IVA también pueden generar la obligación de declarar.` },
+];
+const jsonLd = toolJsonLd({ site: Astro.site!.href, path: IMPACTO_RESCATE_PATH, title, description, name: title,
+    crumb: "Ley de Rescate", review: IMPACTO_RESCATE_REVIEW, image, faqs });
+const otrosCambios = [
+    { titulo: "Canasta familiar, prepagada e internet", estado: "Retirado de la ponencia", tono: "alivio",
+        detalle: "El acuerdo dejó por fuera la ampliación del IVA a la canasta familiar, insumos agropecuarios, medicina prepagada e internet de estratos 1 a 3.",
+        href: "https://www.senado.gov.co/index.php/el-senado/noticias/7789-avanza-acuerdo-sobre-proyecto-tributario-a-instancias-del-congreso" },
+    { titulo: "Piloto de IVA cero", estado: "Por reglamentar", tono: "pendiente",
+        detalle: `La ponencia plantea un piloto en municipios por seleccionar, para hogares focalizados y compras a comercios participantes. El tope mensual sería 3 UVT de IVA por persona (${formatCOP(UVT_2026 * 3)} de referencia).`, href: `${PONENCIA}#page=466` },
+    { titulo: "Salud veterinaria y cursos de conducción", estado: "Exclusiones propuestas", tono: "alivio",
+        detalle: "La ponencia incluye los cursos de centros de enseñanza automovilística y determinados servicios veterinarios esenciales para perros y gatos entre las exclusiones de IVA.", href: `${PONENCIA}#page=471` },
+    { titulo: "Austeridad y entidades del Estado", estado: "Cambios institucionales", tono: "pendiente",
+        detalle: "El proyecto plantea límites al gasto y facultades para reorganizar entidades. Su efecto depende de las decisiones y normas que se adopten después.", href: SENADO },
+] as const;
+---
+
+<Layout {title} {description} {image} imageWidth={1200} imageHeight={630} canvas={false} {jsonLd}>
+    <div class="tool-flag" aria-hidden="true"></div>
+    <main class="tool impacto-rescate">
+        <Topbar crumb="Ley de Rescate" links={[{ href: "#temas", label: "Simuladores" },
+            { href: "#verificacion", label: "Verificación" }, { href: "#preguntas", label: "Metodología" }]} />
+        <header class="rescate-hero">
+            <div>
+                <h1>¿Cómo te afectaría la <em>Ley de Rescate?</em></h1>
+                <p class="rescate-lead">Elige un tema y cambia los valores de ejemplo por los de tu caso.</p>
+            </div>
+            <aside class="rescate-context" aria-label="Estado del proyecto">
+                <p class="rescate-status"><span aria-hidden="true"></span> Primer debate aprobado</p>
+                <time datetime={IMPACTO_RESCATE_REVIEW}>{longDate(IMPACTO_RESCATE_REVIEW)}</time>
+                <p>Usamos la ponencia del 2 de diciembre. Aún faltan las plenarias, la sanción y el texto consolidado de la votación.</p>
+                <a href={CAMARA}>Consultar el trámite en la Cámara ↗</a>
+            </aside>
+        </header>
+
+        <nav class="rescate-topics" id="temas" aria-label="Explorar simuladores por tema">
+            <h2>Elige qué quieres revisar</h2>
+            <ul>
+                {gruposRescate.map(({ id, titulo, resumen }) => (
+                    <li><a href={`#${id}`}><strong>{titulo}</strong><span>{resumen}</span><span class="rescate-topic-arrow" aria-hidden="true">↘</span></a></li>
+                ))}
+            </ul>
+        </nav>
+
+        <noscript><p>Activa JavaScript para editar los ejemplos de cada simulador.</p></noscript>
+
+        {gruposRescate.map((grupo) => (
+            <section class="rescate-group" id={grupo.id} aria-labelledby={`${grupo.id}-titulo`}>
+                <header class="rescate-group-header"><h2 id={`${grupo.id}-titulo`}>{grupo.titulo}</h2><a href="#temas">Ver temas ↑</a></header>
+                {grupo.id === "ingresos" && (
+                    <RescateIngreso />
+                )}
+                <div class="rescate-grid">
+                    {grupo.escenarios.map((escenario) => <RescateEscenario {escenario} />)}
+                </div>
+            </section>
+        ))}
+
+        <section class="rescate-group" aria-labelledby="otros-cambios-titulo">
+            <header class="rescate-group-header"><h2 id="otros-cambios-titulo">Otros cambios de la ponencia</h2></header>
+            <div class="rescate-other-grid">
+                {otrosCambios.map(({ titulo, detalle, href, estado, tono }) => (
+                    <article><span class:list={["rescate-tag", tono]}>{estado}</span><h3>{titulo}</h3><p>{detalle}</p><a href={href}>Ver fuente ↗</a></article>
+                ))}
+            </div>
+        </section>
+
+        <section class="rescate-claims" id="verificacion" aria-labelledby="rescate-claims-title">
+            <h2 id="rescate-claims-title">Las 10 afirmaciones, verificadas</h2>
+            <p>Abre cada punto para ver qué dice la ponencia y dónde consultarlo.</p>
+            <div class="rescate-claims-list">
+                {contrastes.map(({ tema, estado, tono, detalle, pagina, articulo }) => (
+                    <details class="rescate-claim">
+                        <summary><span>{tema}</span><span class:list={["rescate-tag", tono]}>{estado}</span></summary>
+                        <p>{detalle} <a href={`${PONENCIA}#page=${pagina}`}>{articulo} · ponencia</a></p>
+                    </details>
+                ))}
+            </div>
+        </section>
+
+        <section class="rescate-method" id="preguntas" aria-labelledby="rescate-method-title">
+            <h2 id="rescate-method-title">Cómo leer tu resultado</h2>
+            <dl>{faqs.map(({ question, answer }) => <div><dt>{question}</dt><dd>{answer}</dd></div>)}</dl>
+            <p>Los valores que ingresas se procesan en tu navegador.</p>
+        </section>
+
+        <Colophon {sources} related={[{ href: "/declarar-renta", label: "Declaración de renta vigente" },
+            { href: "/blog/ley-de-rescate-economico", label: "Proyecto original de octubre" }]} />
+    </main>
+</Layout>

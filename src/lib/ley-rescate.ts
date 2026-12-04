@@ -6,14 +6,14 @@
 import { getMinimumWage } from "@/lib/prima";
 import { solidarityRate } from "@/lib/liquidacion";
 
-export const RESCATE_REVIEW = "2026-11-06";
+export const RESCATE_REVIEW = "2026-12-04";
 export const RESCATE_PUBLISHED = "2026-11-06";
 
 /** Estado del trámite: cámbialo cuando avance en el Congreso */
 export const RESCATE_STATUS = {
     isLaw: false,
     label: "Proyecto en el Congreso",
-    detail: "Radicado el 29 de octubre de 2026 con mensaje de urgencia. Si no se aprueba antes del 16 de diciembre, se hunde en esta legislatura.",
+    detail: "Pasó el primer debate el 4 de diciembre de 2026. Sigue pendiente de las plenarias y de la sanción presidencial.",
 };
 
 export const UVT_2026 = 52_374;
@@ -132,11 +132,11 @@ const LIMITS = {
  * Renta de un empleado con salario fijo, sin otros ingresos ni deducciones,
  * comparando la ley vigente con el proyecto. Usa la UVT de 2026 para los dos lados.
  */
-export function rentaFor(salary: number, dependents: number, side: "now" | "new"): RentaSide {
+export function rentaFor(salary: number, dependents: number, side: "now" | "new", monthlyHealth?: number): RentaSide {
     const limits = LIMITS[side];
     const income = salary * 12;
     const base = contributionBase(salary) * 12;
-    const health = side === "now" ? healthNow(salary) * 12 : healthNew(salary).value * 12;
+    const health = (monthlyHealth ?? (side === "now" ? healthNow(salary) : healthNew(salary).value)) * 12;
     const pension = base * 0.04;
     const solidarity = base * solidarityRate(salary, WAGE_2026);
     const net = Math.max(0, income - health - pension - solidarity);

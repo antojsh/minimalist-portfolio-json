@@ -1,0 +1,121 @@
+---
+import { calcularRentaLaboral, calcularSalud } from "@/lib/impacto-rescate";
+import { formatCOP, formatNumber } from "@/lib/uvt";
+
+const ejemplo = 5_000_000;
+const health = calcularSalud("empleado", ejemplo);
+const rent = calcularRentaLaboral(ejemplo);
+---
+
+<section class="rescate-calculator" id="herramienta" aria-label="Simulador de salud y renta laboral">
+    <form id="rescate-form" class="rescate-form">
+        <h3>Salud y renta laboral</h3>
+        <fieldset class="rescate-profiles">
+            <legend>¿Cómo recibes ingresos?</legend>
+            <label><input type="radio" name="rescate-perfil" value="empleado" checked /> Tengo empleo</label>
+            <label><input type="radio" name="rescate-perfil" value="independiente" /> Soy independiente</label>
+        </fieldset>
+        <div id="rescate-ingreso-campo">
+            <label id="rescate-ingreso-etiqueta" for="rescate-ingreso">Sueldo bruto mensual (COP)</label>
+            <input id="rescate-ingreso" class="rescate-amount" type="text" inputmode="numeric" value={formatNumber(ejemplo)} maxlength="20" autocomplete="off" aria-describedby="rescate-ingreso-ayuda rescate-error" />
+            <small id="rescate-ingreso-ayuda">Ejemplo editable. Ingresa tu sueldo antes de descuentos.</small>
+        </div>
+        <p class="rescate-error" id="rescate-error" role="status" hidden></p>
+        <a class="rescate-jump" href="#rescate-result-title">Ver resultado ↓</a>
+    </form>
+
+    <section class="rescate-result" aria-labelledby="rescate-result-title" aria-live="polite">
+        <h3 id="rescate-result-title">Tu impacto estimado</h3>
+        <div id="rescate-laboral">
+            <div class="rescate-result-main">
+                <p>Aporte a salud al mes</p>
+                <strong id="rescate-salud-delta">+{formatCOP(health.diferencia)}</strong>
+                <span id="rescate-salud-base">Sobre un sueldo de {formatCOP(health.base)}</span>
+            </div>
+            <dl class="rescate-comparison">
+                <div><dt>Hoy</dt><dd id="rescate-salud-hoy">{formatCOP(health.vigente)} · 4 %</dd></div>
+                <div><dt>Con la propuesta</dt><dd id="rescate-salud-propuesta">{formatCOP(health.ponencia)} · 4,5 %</dd></div>
+            </dl>
+            <div class="rescate-result-row" id="rescate-renta">
+                <h4>Impuesto de renta al año</h4>
+                <p id="rescate-renta-valor">{formatCOP(rent.actual.tax)} hoy → {formatCOP(rent.propuesta.tax)} con la propuesta</p>
+                <small id="rescate-declarar">Con los datos de ejemplo, superarías el tope propuesto para declarar.</small>
+            </div>
+        </div>
+        <p id="rescate-empty" hidden>Ingresa un valor válido para comparar tus aportes.</p>
+        <p class="rescate-result-note">Escenario con salario mínimo y UVT de 2026. <a href="#preguntas">Ver supuestos</a></p>
+    </section>
+</section>
+
+<script>
+    import { MINIMO, calcularRentaLaboral, calcularSalud, readRescatePesos, type Perfil } from "@/lib/impacto-rescate";
+    import { formatCOP, formatNumber } from "@/lib/uvt";
+
+    const form = document.querySelector<HTMLFormElement>("#rescate-form")!;
+    const get = <T extends HTMLElement = HTMLElement>(id: string) => document.querySelector<T>(`#rescate-${id}`)!;
+    const income = get<HTMLInputElement>("ingreso");
+    const pct = (rate: number) => `${(rate * 100).toLocaleString("es-CO", { maximumFractionDigits: 1 })} %`;
+    const show = (id: string, value: string) => {
+        const node = get(id);
+        if (node.textContent !== value) node.textContent = value;
+    };
+
+    function update() {
+        const profile = form.querySelector<HTMLInputElement>("input[name='rescate-perfil']:checked")!.value as Perfil;
+        const independent = profile === "independiente";
+        const value = readRescatePesos(income.value);
+        const belowMinimum = profile === "empleado" && value !== null && value < MINIMO;
+        const incomeReady = value !== null && !belowMinimum;
+        show("ingreso-etiqueta", independent ? "Ingreso mensual después de costos (COP)" : "Sueldo bruto mensual (COP)");
+        show("ingreso-ayuda", independent
+            ? "Ingresa lo que recibes menos costos admitidos. Si tienes un contrato de servicios personales, usa el valor mensual sin IVA y sin restar costos."
+            : "Ejemplo editable. Ingresa tu sueldo antes de descuentos.");
+
+        const invalid = (value === null && Boolean(income.value.trim())) || belowMinimum;
+        income.setAttribute("aria-invalid", String(invalid));
+        const error = get("error");
+        error.hidden = !invalid;
+        error.textContent = value === null ? "Escribe un valor entero en pesos, por ejemplo 5.000.000."
+            : `Para empleo de tiempo completo, ingresa un sueldo de al menos ${formatCOP(MINIMO)}.`;
+
+        get("laboral").hidden = !incomeReady;
+        if (incomeReady) {
+            const health = calcularSalud(profile, value);
+            show("salud-delta", `${health.diferencia > 0 ? "+" : ""}${formatCOP(health.diferencia)}`);
+            show("salud-base", independent
+                ? health.base ? `Sobre una base de cotización estimada de ${formatCOP(health.base)}` : "Ingreso por debajo de un mínimo en este escenario."
+                : `Sobre una base de cotización de ${formatCOP(health.base)}`);
+            show("salud-hoy", health.base ? `${formatCOP(health.vigente)} · ${pct(health.tarifaVigente)}` : "$0");
+            show("salud-propuesta", health.base ? `${formatCOP(health.ponencia)} · ${pct(health.tarifaPonencia)}` : "$0");
+            get("renta").hidden = independent;
+            if (!independent) {
+                const { actual, propuesta, superaTopeVigente, superaTopePonencia } = calcularRentaLaboral(value);
+                show("renta-valor", `${formatCOP(actual.tax)} hoy → ${formatCOP(propuesta.tax)} con la propuesta`);
+                show("declarar", superaTopeVigente ? "Superas el tope vigente de ingresos para declarar."
+                    : superaTopePonencia ? "Con estos datos superarías un tope propuesto para declarar."
+                    : "Con estos datos quedas por debajo de los topes de ingresos evaluados. También existen otros criterios para declarar.");
+            }
+        }
+
+        get("empty").hidden = incomeReady;
+    }
+
+    const values = { empleado: income.value, independiente: "" };
+    let activeProfile: Perfil = "empleado";
+    form.addEventListener("change", (event) => {
+        if (!(event.target instanceof HTMLInputElement) || event.target.name !== "rescate-perfil") return;
+        values[activeProfile] = income.value;
+        activeProfile = event.target.value as Perfil;
+        income.value = values[activeProfile];
+        update();
+    });
+    form.addEventListener("input", (event) => {
+        if (event.target instanceof HTMLInputElement && event.target.type === "text") update();
+    });
+    form.addEventListener("submit", (event) => event.preventDefault());
+    income.addEventListener("blur", () => {
+        const value = readRescatePesos(income.value);
+        if (value !== null) income.value = formatNumber(value);
+    });
+    update();
+</script>

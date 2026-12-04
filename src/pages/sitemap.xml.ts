@@ -18,6 +18,7 @@ import { CREDITO_REVIEW } from "@/lib/credito";
 import { DIAS_HABILES_REVIEW } from "@/lib/dias-habiles";
 import { SALARIO_MINIMO_REVIEW, nextWage } from "@/lib/salario-minimo";
 import { getPublishedPosts } from "@/lib/blog";
+import { IMPACTO_RESCATE_PATH, IMPACTO_RESCATE_REVIEW } from "@/lib/impacto-rescate";
 
 // Páginas públicas del sitio. Agrega aquí las nuevas páginas indexables.
 const pages: { path: string; changefreq: string; priority: string; lastmod?: string }[] = [
@@ -39,6 +40,7 @@ const pages: { path: string; changefreq: string; priority: string; lastmod?: str
     { path: "/pico-y-placa", changefreq: "daily", priority: "0.9" },
     ...CITIES.map(({ slug }) => ({ path: `/pico-y-placa-${slug}`, changefreq: "daily", priority: "0.9" })),
     { path: "/declarar-renta", changefreq: "weekly", priority: "0.9", lastmod: RENTA_REVIEW },
+    { path: IMPACTO_RESCATE_PATH, changefreq: "weekly", priority: "0.9", lastmod: IMPACTO_RESCATE_REVIEW },
     { path: "/retencion-en-la-fuente", changefreq: "monthly", priority: "0.9", lastmod: RETENCION_REVIEW },
     { path: "/uvt", changefreq: "weekly", priority: "0.9", lastmod: UVT_REVIEW },
     { path: "/calculadora-iva", changefreq: "monthly", priority: "0.8", lastmod: IMPUESTOS_REVIEW },

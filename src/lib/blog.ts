@@ -28,9 +28,9 @@ const PAGE_POSTS: PostSummary[] = [
     },
     {
         slug: "ley-de-rescate-economico",
-        title: "La Ley de Rescate Económico, explicada fácil",
+        title: "Ley de Rescate Económico: el proyecto original de octubre de 2026",
         description:
-            "Qué propone el gobierno de Abelardo de la Espriella en IVA, renta, salud y gasto público, cuánto te cambia el bolsillo y qué podría pasar con la economía. Con calculadoras.",
+            "Qué planteaba el proyecto original en IVA, renta, salud y gasto público. Incluye calculadoras históricas y un enlace a la ponencia de diciembre.",
         date: new Date("2026-11-06"),
         updated: RESCATE_REVIEW,
         tags: ["Economía", "Impuestos", "Colombia"],

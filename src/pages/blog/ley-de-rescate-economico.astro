@@ -27,7 +27,7 @@ import {
 } from "@/lib/ley-rescate";
 import { formatCOP, formatNumber } from "@/lib/uvt";
 import { articleJsonLd, longDate } from "@/lib/seo";
-import { IMPACTO_RESCATE_PATH, SENADO } from "@/lib/impacto-rescate";
+import { IMPACTO_RESCATE_PATH, PONENCIA, SENADO } from "@/lib/impacto-rescate";
 
 const pct = (value: number) => `${(value * 100).toLocaleString("es-CO", { maximumFractionDigits: 1 })} %`;
 const num = (value: number, digits = 1) => value.toLocaleString("es-CO", { maximumFractionDigits: digits });
@@ -93,9 +93,9 @@ const faqs = [
 
 const site = Astro.site?.href ?? "/";
 const path = "/blog/ley-de-rescate-economico";
-const title = "Ley de Rescate Económico explicada fácil: IVA, renta y salud (con calculadoras)";
+const title = "Ley de Rescate Económico: el proyecto original de octubre de 2026";
 const description =
-    "Qué propone la Ley de Rescate de De la Espriella en IVA, renta, salud y gasto, cuánto te cambia el bolsillo y qué podría pasar con la economía. Con calculadoras.";
+    "Análisis del proyecto original de Ley de Rescate radicado el 29 de octubre de 2026. Incluye calculadoras históricas y un enlace a la ponencia de diciembre.";
 const ogPath = "/og/ley-de-rescate-economico.png";
 const jsonLd = articleJsonLd({
     site,
@@ -160,6 +160,7 @@ const funding = [
                 <div>
                     <p><strong>Versión del 29 de octubre.</strong> Este artículo y sus calculadoras describen el proyecto original.</p>
                     <p>{RESCATE_STATUS.detail} <a href={IMPACTO_RESCATE_PATH}>Simula tu caso con la ponencia de diciembre</a>.</p>
+                    <p>La ponencia de diciembre retiró la rebaja general de renta empresarial y propone llegar al 40&nbsp;% en el régimen general desde 38.000 UVT de renta líquida gravable. <a href={`${PONENCIA}#page=489`}>Artículo 75 de la ponencia</a>.</p>
                 </div>
             </div>
         </header>
@@ -167,7 +168,7 @@ const funding = [
         <section id="resumen" aria-labelledby="resumen-titulo">
             <header class="head">
                 <h2 id="resumen-titulo">Si solo tienes un minuto</h2>
-                <p>Lo que más se siente en el bolsillo, según el proyecto radicado. Todo puede cambiar en el Congreso.</p>
+                <p>Principales medidas del texto original radicado el 29 de octubre de 2026.</p>
             </header>
             <ul class="facts">
                 <li>
@@ -188,7 +189,7 @@ const funding = [
                 </li>
                 <li>
                     <b>35&nbsp;% → 31&nbsp;%</b>
-                    <span>Impuesto de renta de las empresas, en dos años. Las megainversiones podrían pagar 20&nbsp;%.</span>
+                    <span>Rebaja de renta empresarial que planteaba el radicado de octubre.</span>
                 </li>
                 <li>
                     <b>−20&nbsp;%</b>
@@ -822,11 +823,11 @@ const funding = [
         <section id="empresas" aria-labelledby="empresas-titulo">
             <header class="head">
                 <h2 id="empresas-titulo">Empresas, grandes inversiones y deudas con la DIAN</h2>
-                <p>Aquí el proyecto va en la dirección contraria: baja impuestos para atraer inversión.</p>
+                <p>Estas eran las propuestas empresariales del radicado de octubre. <a href={`${IMPACTO_RESCATE_PATH}#sobretasa`}>Consulta la sobretasa que plantea la ponencia de diciembre</a>.</p>
             </header>
             <div class="rules six">
                 <article>
-                    <h3>Renta de empresas: de 35&nbsp;% a 31&nbsp;%</h3>
+                    <h3>Octubre: rebaja general del 35&nbsp;% al 31&nbsp;%</h3>
                     <p>
                         La tarifa general bajaría a 33&nbsp;% en 2027 y a 31&nbsp;% desde 2028. La idea: que a las empresas les quede más plata para
                         invertir y contratar, y que Colombia compita con países que cobran menos.
@@ -1012,7 +1013,7 @@ const funding = [
                     <thead>
                         <tr>
                             <th scope="col">Quién</th>
-                            <th scope="col">Cómo le iría</th>
+                            <th scope="col">Cómo le iría según el radicado de octubre</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1021,7 +1022,7 @@ const funding = [
                         <tr><th scope="row">Clase media (2 a 10 mínimos)</th><td>La más golpeada: más salud, tramo de renta del 9&nbsp;%, menos exenciones y más IVA.</td></tr>
                         <tr><th scope="row">Ingresos altos</th><td>39&nbsp;% de renta desde 8.670&nbsp;UVT y hasta 8&nbsp;% de salud. El impuesto al patrimonio lo pagarían menos personas.</td></tr>
                         <tr><th scope="row">Independientes</th><td>Aporte a salud de hasta 15,5&nbsp;% y la misma tabla de renta.</td></tr>
-                        <tr><th scope="row">Empresas</th><td>Pagan menos renta, pero más parafiscales por los salarios medios.</td></tr>
+                        <tr><th scope="row">Empresas</th><td>El radicado de octubre proponía bajar la tarifa general. <a href={`${IMPACTO_RESCATE_PATH}#sobretasa`}>La ponencia de diciembre propone una sobretasa</a>.</td></tr>
                         <tr><th scope="row">Grandes inversionistas</th><td>Los más favorecidos: renta de 20&nbsp;% a 26&nbsp;% y reglas fijas por 16 años.</td></tr>
                         <tr><th scope="row">Bancos</th><td>Pagan algo menos que hoy, pero siguen con sobretasa hasta 2030.</td></tr>
                         <tr><th scope="row">Funcionarios y contratistas</th><td>Menos contratos de prestación de servicios y posibles fusiones de entidades.</td></tr>

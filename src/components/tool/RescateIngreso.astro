@@ -5,11 +5,12 @@ import { formatCOP, formatNumber } from "@/lib/uvt";
 const ejemplo = 5_000_000;
 const health = calcularSalud("empleado", ejemplo);
 const rent = calcularRentaLaboral(ejemplo);
+const margen = (rate: number) => `${Math.round(rate * 100)} %`;
 ---
 
 <section class="rescate-calculator" id="herramienta" aria-label="Simulador de salud y renta laboral">
     <form id="rescate-form" class="rescate-form">
-        <h3>Salud y renta laboral</h3>
+        <h3>Salud y renta de personas naturales</h3>
         <fieldset class="rescate-profiles">
             <legend>¿Cómo recibes ingresos?</legend>
             <label><input type="radio" name="rescate-perfil" value="empleado" checked /> Tengo empleo</label>
@@ -37,13 +38,15 @@ const rent = calcularRentaLaboral(ejemplo);
                 <div><dt>Con la propuesta</dt><dd id="rescate-salud-propuesta">{formatCOP(health.ponencia)} · 4,5 %</dd></div>
             </dl>
             <div class="rescate-result-row" id="rescate-renta">
-                <h4>Impuesto de renta al año</h4>
+                <h4>Impuesto anual sobre tu salario</h4>
                 <p id="rescate-renta-valor">{formatCOP(rent.actual.tax)} hoy → {formatCOP(rent.propuesta.tax)} con la propuesta</p>
+                <small id="rescate-renta-tramo">Tarifa marginal en tu tramo: {margen(rent.actual.bracket.rate)} → {margen(rent.propuesta.bracket.rate)}.</small>
                 <small id="rescate-declarar">Con los datos de ejemplo, superarías el tope propuesto para declarar.</small>
             </div>
         </div>
         <p id="rescate-empty" hidden>Ingresa un valor válido para comparar tus aportes.</p>
         <p class="rescate-result-note">Escenario con salario mínimo y UVT de 2026. <a href="#preguntas">Ver supuestos</a></p>
+        <p class="rescate-result-note"><a href="#sobretasa">Ver cuándo la renta empresarial llegaría al 40 %</a></p>
     </section>
 </section>
 
@@ -91,6 +94,7 @@ const rent = calcularRentaLaboral(ejemplo);
             if (!independent) {
                 const { actual, propuesta, superaTopeVigente, superaTopePonencia } = calcularRentaLaboral(value);
                 show("renta-valor", `${formatCOP(actual.tax)} hoy → ${formatCOP(propuesta.tax)} con la propuesta`);
+                show("renta-tramo", `Tarifa marginal en tu tramo: ${pct(actual.bracket.rate)} → ${pct(propuesta.bracket.rate)}.`);
                 show("declarar", superaTopeVigente ? "Superas el tope vigente de ingresos para declarar."
                     : superaTopePonencia ? "Con estos datos superarías un tope propuesto para declarar."
                     : "Con estos datos quedas por debajo de los topes de ingresos evaluados. También existen otros criterios para declarar.");

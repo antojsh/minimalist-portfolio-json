@@ -1,4 +1,4 @@
-import { MINIMO, PONENCIA, TOPE_CELULAR, TOPE_COMPUTADOR, TOPE_PATRIMONIO, calcularIvaEquipo } from "@/lib/impacto-rescate";
+import { MINIMO, PONENCIA, TOPE_CELULAR, TOPE_COMPUTADOR, UMBRAL_PATRIMONIO_UVT, UMBRAL_SOBRETASA_UVT, UVT_2027_PROPUESTA, calcularIvaEquipo } from "@/lib/impacto-rescate";
 import { UVT_2026 } from "@/lib/ley-rescate";
 import { formatCOP, formatNumber } from "@/lib/uvt";
 
@@ -38,7 +38,10 @@ const opciones = (id: string, etiqueta: string, ejemplo: number, pares: [number,
 const cambio = (valor: number) => `${Math.round(valor) > 0 ? "+" : ""}${formatCOP(Math.round(valor) || 0)}`;
 const comparar = (antes: number, despues: number) => `${formatCOP(antes)} → ${formatCOP(despues)}`;
 const TOPE_BOLETA = 4 * UVT_2026;
-const TOPE_EMPRESA = 38_000 * UVT_2026;
+const referenciaUvt = opciones("uvt", "UVT para convertir el umbral a pesos", UVT_2027_PROPUESTA.valor, [
+    [UVT_2027_PROPUESTA.valor, `2027 propuesta por la DIAN (${formatCOP(UVT_2027_PROPUESTA.valor)})`],
+    [UVT_2026, `2026 como referencia (${formatCOP(UVT_2026)})`],
+]);
 
 export const gruposRescate: Grupo[] = [
     {
@@ -46,7 +49,7 @@ export const gruposRescate: Grupo[] = [
         escenarios: [
             {
                 id: "subsidio-familiar", titulo: "Subsidio de la caja de compensación",
-                descripcion: "Comprueba los topes de la cuota monetaria si tienes personas a cargo que cumplen los requisitos.",
+                descripcion: "Comprueba los topes de la cuota monetaria si tienes personas a cargo que cumplen los requisitos. El cambio se propone desde enero de 2027.",
                 fuente: articulo("33", 457),
                 campos: [pesos("sueldo", "Remuneración mensual", 3_000_000), pesos("pareja", "Ingreso mensual de tu pareja", 2_500_000),
                     numero("horas", "Horas trabajadas al mes", 160, 0, 744)],
@@ -66,23 +69,23 @@ export const gruposRescate: Grupo[] = [
         escenarios: [
             {
                 id: "iva-equipos", titulo: "IVA de celulares y computadores",
-                descripcion: "Compara una compra local al mismo precio base antes de IVA.", fuente: articulo("152", 577),
+                descripcion: "Compara una compra local al mismo precio base. La ponencia retiraría la exclusión de IVA desde la entrada en vigor.", fuente: articulo("152", 577),
                 campos: [opciones("tipo", "Equipo", TOPE_CELULAR, [[TOPE_CELULAR, "Celular o tableta"], [TOPE_COMPUTADOR, "Computador personal"]]),
                     pesos("precio", "Precio sin IVA", 1_000_000, 1)],
                 calcular({ tipo, precio }) {
                     const { aumento, precioPropuesto } = calcularIvaEquipo(precio, tipo);
                     return { cifra: cambio(aumento), etiqueta: "IVA adicional por equipo",
-                        detalle: `${comparar(precioPropuesto - aumento, precioPropuesto)} en total. La exclusión vigente aplica hasta ${formatCOP(tipo)}.` };
+                        detalle: `${comparar(precioPropuesto - aumento, precioPropuesto)} en total. La exclusión vigente aplica hasta ${formatCOP(tipo)} con la UVT de 2026.` };
                 },
             },
             {
                 id: "boletas", titulo: "IVA de boletas",
-                descripcion: "Para entradas de cine, eventos deportivos, culturales o recreación familiar hoy excluidas de IVA.", fuente: articulo("51", 471),
+                descripcion: "Para entradas de cine, eventos deportivos, culturales o recreación familiar hoy excluidas de IVA. El cambio aplicaría desde la entrada en vigor.", fuente: articulo("51", 471),
                 campos: [pesos("precio", "Precio de cada boleta", 250_000, 1), numero("cantidad", "Cantidad de boletas", 2, 1, 500)],
                 calcular({ precio, cantidad }) {
                     const iva = precio > TOPE_BOLETA ? precio * cantidad * 0.19 : 0;
                     return { cifra: cambio(iva), etiqueta: "IVA adicional en tus boletas",
-                        detalle: `${comparar(precio * cantidad, precio * cantidad + iva)} en total. El 19 % aplicaría cuando cada entrada supere ${formatCOP(TOPE_BOLETA)} (4 UVT).` };
+                        detalle: `${comparar(precio * cantidad, precio * cantidad + iva)} en total. El 19 % aplicaría cuando cada entrada supere 4 UVT (${formatCOP(TOPE_BOLETA)} con la UVT de 2026).` };
                 },
             },
             {
@@ -93,18 +96,18 @@ export const gruposRescate: Grupo[] = [
                 calcular({ base, excluida }) {
                     const iva = base * 0.19;
                     return { cifra: cambio(iva * excluida), etiqueta: "IVA adicional estimado",
-                        detalle: `IVA estimado de ${comparar(excluida ? 0 : iva, iva)}. La ponencia retira la exclusión por envío. El arancel, el flete y otros cobros tienen sus propias reglas.` };
+                        detalle: `IVA estimado de ${comparar(excluida ? 0 : iva, iva)}. La exclusión por envío se retiraría desde la entrada en vigor. El arancel, el flete y otros cobros tienen sus propias reglas.` };
                 },
             },
             {
                 id: "alojamiento", titulo: "Alojamiento por plataformas",
-                descripcion: "Para reservas por plataforma en Colombia con anfitriones personas naturales no responsables de IVA. Incluye la limpieza obligatoria y deja por fuera la comisión que la app cobra al huésped por separado.", fuente: articulo("72", 484),
+                descripcion: "El INCAT se propone desde enero de 2027 para ciertas reservas por plataforma en Colombia. Si tu anfitrión cumple los requisitos, incluye la limpieza obligatoria y deja por fuera la comisión separada al huésped.", fuente: articulo("72", 484),
                 campos: [pesos("precio", "Total de la reserva sujeto al impuesto", 500_000, 1),
                     opciones("aplica", "¿El anfitrión cumple el supuesto?", 1, [[1, "Sí, persona natural elegible"], [0, "El anfitrión es responsable de IVA"]])],
                 calcular({ precio, aplica }) {
                     const incat = aplica ? precio * 0.16 : 0;
                     return { cifra: cambio(incat), etiqueta: "Impuesto al consumo propuesto",
-                        detalle: aplica ? `${formatCOP(precio + incat)} con el impuesto, antes de la comisión al huésped. El prestador debe estar por debajo de 3.500 UVT de ingresos de actividades gravadas tanto en el año anterior como en el actual.`
+                        detalle: aplica ? `${formatCOP(precio + incat)} con el impuesto, antes de la comisión al huésped. El anfitrión debe ser persona natural, no responsable de IVA y estar por debajo de 3.500 UVT de ingresos de actividades gravadas tanto en el año en curso como en el anterior.`
                             : "El INCAT se propone para ciertos alojamientos de personas naturales no responsables de IVA. La reserva puede tener otros impuestos." };
                 },
             },
@@ -133,7 +136,7 @@ export const gruposRescate: Grupo[] = [
                     const vigente = azucar >= 9 ? 68 : azucar >= 5 ? 40 : 0;
                     const propuesta = azucar >= 9 ? 72 : azucar >= 4 ? 43 : 0;
                     return { cifra: cambio((propuesta - vigente) * volumen / 100), etiqueta: "Cambio del impuesto por unidad",
-                        detalle: `${comparar(vigente * volumen / 100, propuesta * volumen / 100)} de impuesto. El umbral del primer cobro pasaría de 5 a 4 g de azúcar añadida por 100 ml.` };
+                        detalle: `${comparar(vigente * volumen / 100, propuesta * volumen / 100)} de impuesto por unidad (vigente en 2026 → propuesto para 2027). El primer cobro empezaría en 4 g de azúcar añadida por 100 ml y las tarifas se ajustarían con la UVT desde 2028.` };
                 },
             },
         ],
@@ -175,46 +178,52 @@ export const gruposRescate: Grupo[] = [
         ],
     },
     {
-        id: "patrimonio-empresa", titulo: "Patrimonio y empresas", resumen: "Impuesto al patrimonio, sobretasa y RUGE",
+        id: "patrimonio-empresa", titulo: "Patrimonio y empresas", resumen: "Cuándo aplica el 40 %, patrimonio y RUGE",
         escenarios: [
             {
                 id: "patrimonio", titulo: "Impuesto al patrimonio desde 2027",
                 descripcion: "Para personas naturales residentes en el régimen general. Usa los valores fiscales de activos, deudas y vivienda principal al 1 de enero.", fuente: articulo("152", 577),
                 campos: [pesos("activos", "Valor fiscal de todos tus activos", 5_000_000_000), pesos("deudas", "Deudas deducibles", 500_000_000),
-                    pesos("vivienda", "Vivienda principal incluida en activos", 450_000_000)],
-                calcular({ activos, deudas, vivienda }) {
+                    pesos("vivienda", "Vivienda principal incluida en activos", 450_000_000), referenciaUvt],
+                calcular({ activos, deudas, vivienda, uvt }) {
                     if (vivienda > activos) return { cifra: "Revisa los activos", etiqueta: "La vivienda supera el total ingresado", detalle: "Incluye el valor de tu vivienda dentro de los activos totales." };
                     const patrimonio = Math.max(0, activos - deudas);
-                    const exclusion = activos ? Math.min(12_000 * UVT_2026, vivienda * patrimonio / activos) : 0;
+                    const exclusion = activos ? Math.min(12_000 * uvt, vivienda * patrimonio / activos) : 0;
                     const base = patrimonio - exclusion;
-                    const tramo1 = Math.max(0, Math.min(base, 122_000 * UVT_2026) - TOPE_PATRIMONIO);
-                    const tramo2 = Math.max(0, base - 122_000 * UVT_2026);
+                    const umbral = UMBRAL_PATRIMONIO_UVT * uvt;
+                    const tramo1 = Math.max(0, Math.min(base, 122_000 * uvt) - umbral);
+                    const tramo2 = Math.max(0, base - 122_000 * uvt);
                     const actual = tramo1 * 0.005 + tramo2 * 0.01;
-                    return { cifra: comparar(actual, 0), etiqueta: "Régimen vigente desde 2027 → derogatoria propuesta",
-                        detalle: `Patrimonio líquido de ${formatCOP(patrimonio)}. El umbral general es ${formatCOP(TOPE_PATRIMONIO)}. Se considera la exclusión de vivienda hasta 12.000 UVT de valor patrimonial neto y se conservan las obligaciones previas a 2027.` };
+                    return { cifra: comparar(actual, 0), etiqueta: "Impuesto para 2027 con la ley vigente → con la ponencia",
+                        detalle: `Patrimonio líquido de ${formatCOP(patrimonio)}. El umbral de 72.000 UVT equivale a ${formatCOP(umbral)} con la referencia elegida. Se considera la exclusión de vivienda de hasta 12.000 UVT y la derogatoria conserva las obligaciones previas a 2027.` };
                 },
             },
             {
-                id: "sobretasa", titulo: "Sobretasa de renta empresarial",
-                descripcion: "Para sociedades a la tarifa general del 35 %, fuera de las sobretasas sectoriales. El ejercicio usa la misma renta líquida en ambos escenarios.", fuente: articulo("75", 489),
-                campos: [pesos("base", "Renta líquida gravable anual", 2_000_000_000)],
-                calcular({ base }) {
-                    const sobretasa = base >= TOPE_EMPRESA ? base * 0.05 : 0;
-                    return { cifra: cambio(sobretasa), etiqueta: "Sobretasa anual antes de descuentos",
-                        detalle: `${comparar(base * 0.35, base * 0.35 + sobretasa)} de impuesto en este ejercicio. Si la base alcanza ${formatCOP(TOPE_EMPRESA)}, aplica la sobretasa a toda la base de 2027 a 2030.` };
+                id: "sobretasa", titulo: "Renta empresarial del 35 % al 40 %",
+                descripcion: "Entre 2027 y 2030, la ponencia añade 5 puntos a las sociedades a tarifa general desde 38.000 UVT de renta líquida gravable. Las sobretasas sectoriales tienen sus propias reglas.", fuente: articulo("75", 489),
+                campos: [pesos("base", "Renta líquida gravable anual", 2_500_000_000), referenciaUvt],
+                calcular({ base, uvt }) {
+                    const umbral = UMBRAL_SOBRETASA_UVT * uvt;
+                    const aplica = base >= umbral;
+                    const tarifaPropuesta = aplica ? 40 : 35;
+                    const causa = aplica ? "Tu base alcanza el umbral y los 5 puntos aplican a toda la renta gravable."
+                        : "Tu base queda por debajo del umbral y conserva la tarifa general.";
+                    return { cifra: `35 % → ${tarifaPropuesta} %`, etiqueta: "Tarifa nominal vigente → propuesta",
+                        detalle: `${comparar(base * 35 / 100, base * tarifaPropuesta / 100)} de impuesto anual antes de descuentos. El umbral equivale a ${formatCOP(umbral)} con la UVT elegida. ${causa}` };
                 },
             },
             {
                 id: "ruge", titulo: "Régimen para grandes inversiones (RUGE)",
-                descripcion: "Revisa el mínimo de un proyecto nuevo según su sector. La adhesión requiere requisitos adicionales y certificado.", fuente: articulo("918 y 920 del Estatuto propuesto", 506),
+                descripcion: `Revisa el mínimo según el sector y usa la UVT vigente en la fecha de solicitud. El ejemplo parte de los ${formatCOP(UVT_2027_PROPUESTA.valor)} que propone la DIAN para 2027.`, fuente: articulo("918 y 920 del Estatuto propuesto", 506),
                 campos: [pesos("inversion", "Inversión nueva", 100_000_000_000),
                     opciones("sector", "Sector propuesto", 2_580_000, [[8_140_000, "Infraestructura, energía y recursos"], [5_530_000, "Industria y economía digital"], [2_580_000, "Agroindustria, turismo y servicios"]]),
                     opciones("adhesion", "Certificado de adhesión", 0.5, [[0.5, "Expedido en 2027"], [1, "Después de 2027"]]),
+                    { ...pesos("uvt", "Valor de una UVT al solicitar", UVT_2027_PROPUESTA.valor, 1), maximo: 10_000_000 },
                     opciones("renta", "Inicio de ejecución", 20, [[20, "2027 o 2028"], [26, "Desde 2029"]])],
-                calcular({ inversion, sector, adhesion, renta }) {
-                    const minimo = sector * adhesion * UVT_2026;
-                    return { cifra: inversion >= minimo ? "Alcanza el mínimo" : "Por debajo del mínimo", etiqueta: `${formatCOP(minimo)} de inversión mínima (${formatNumber(sector * adhesion)} UVT)`,
-                        detalle: `Si el proyecto califica y obtiene el certificado, la tarifa inicial sería ${renta} %. La estabilidad sería de 16 años y ciertos dividendos a no residentes tendrían una tarifa de 8 %.` };
+                calcular({ inversion, sector, adhesion, uvt, renta }) {
+                    const minimo = sector * adhesion * uvt;
+                    return { cifra: inversion >= minimo ? "Alcanza el umbral simulado" : "Por debajo del umbral simulado", etiqueta: `${formatCOP(minimo)} de inversión mínima (${formatNumber(sector * adhesion)} UVT)`,
+                        detalle: `Si el proyecto califica y obtiene el certificado, tendría una tarifa de renta del ${renta} % durante los 16 años de estabilidad. Ciertos dividendos a no residentes tendrían una tarifa del 8 %.` };
                 },
             },
         ],

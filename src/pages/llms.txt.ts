@@ -6,6 +6,7 @@ import { LIQUIDACION_REVIEW } from "@/lib/liquidacion";
 import { countBetween } from "@/lib/dias-habiles";
 import { SALARIO_MINIMO_REVIEW, employerCost, isRevealed, latestWage, nextWage } from "@/lib/salario-minimo";
 import { PRIMA_REVIEW, calculatePrima, formatCOP, getMinimumWage, transportLimit } from "@/lib/prima";
+import { IMPACTO_RESCATE_PATH } from "@/lib/impacto-rescate";
 
 // Resumen del sitio para buscadores con IA (propuesta llms.txt)
 export const GET: APIRoute = ({ site }) => {
@@ -44,7 +45,8 @@ ${FESTIVOS_YEARS.map((year) => `- [Festivos en Colombia ${year}](${url(`/festivo
 - [Calculadora de horas extra y recargos](${url("/horas-extra")}): hora ordinaria = salario ÷ 210 (jornada de 42 horas desde el 15 de julio de 2026). Recargo nocturno 35 % desde las 7:00 p. m. (Ley 2466 de 2025, desde el 25 de diciembre de 2025), extra diurna 25 %, extra nocturna 75 %, dominical y festivo 90 % desde el 1 de julio de 2026 y 100 % desde el 1 de julio de 2027; los recargos se suman. Reparte un turno en tipos de hora con los festivos de Colombia.
 - [Blog](${url("/blog")}): artículos de desarrollo y de economía de Colombia explicados fácil.
 - [Declaración de renta 2027](${url("/blog/declaracion-de-renta-2027")}): guía del año gravable 2026 para personas naturales. Declaran quienes tuvieron ingresos brutos desde $73.323.600 (1.400 UVT), patrimonio bruto de más de $235.683.000 (4.500 UVT) o compras, tarjeta o consignaciones de más de 1.400 UVT; UVT 2026 de $52.374. Plazos del 10 de agosto al 26 de octubre de 2027 por los dos últimos dígitos del NIT (Decreto 2229 de 2023). Tabla del art. 241 de la Ley 2277 de 2022, alivios con sus topes, documentos y sanciones. La Ley de Rescate no cambia esta declaración (aplicaría al año gravable 2027) y el Decreto 1474 de 2025 fue declarado inexequible (C-079 de 2026). Con calculadora de renta para empleados.
-- [La Ley de Rescate Económico, explicada fácil](${url("/blog/ley-de-rescate-economico")}): el Proyecto de Ley 477 de 2026 del gobierno de Abelardo de la Espriella (radicado el 29 de octubre de 2026, aún no es ley). IVA del 5 % y frutas y verduras a 19 % desde 2028; tramo nuevo de renta del 9 % entre 720 y 1.090 UVT; aporte a salud de 4 % a 8 % según el salario desde 2027; parafiscales solo exonerados hasta 2 mínimos; renta de empresas de 35 % a 31 %; régimen RUGE; recortes de gasto y regla fiscal con alerta en 63 % de deuda. Con calculadoras de mercado, renta, salud y vicios.
+- [Calculadora de la Ley de Rescate Económico](${url(IMPACTO_RESCATE_PATH)}): escenarios de la ponencia mayoritaria del 2 de diciembre de 2026 (proyecto en trámite). El art. 75 llevaría la renta empresarial del 35 % al 40 % para sociedades a tarifa general con renta líquida gravable de al menos 38.000 UVT entre 2027 y 2030. Incluye renta personal, salud, consumo y patrimonio.
+- [Ley de Rescate Económico: proyecto original de octubre](${url("/blog/ley-de-rescate-economico")}): análisis histórico de la versión radicada el 29 de octubre de 2026. Incluye las medidas y calculadoras de ese texto y un enlace a los escenarios de la ponencia de diciembre.
 
 ## Datos
 

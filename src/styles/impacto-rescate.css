@@ -148,6 +148,7 @@
 .impacto-rescate .rescate-result-row h4 { margin: 0 0 .25rem; font-size: .95rem; color: inherit; }
 .impacto-rescate .rescate-result-row p, .impacto-rescate #rescate-empty { color: inherit; }
 .rescate-result-row p { margin: 0 0 .15rem; }
+.rescate-result-row small { display: block; }
 .rescate-result-note { margin-top: .9rem; }
 .rescate-result-note a { color: inherit; text-decoration-color: currentColor; }
 
@@ -164,7 +165,7 @@
 .rescate-tag { border-radius: 7px; padding: .2rem .5rem; background: #e9eff9; color: #254473; font-size: .75rem; }
 .rescate-tag.alivio { color: #124a37; background: var(--rescate-mint); }
 .rescate-tag.pendiente { color: #704414; background: var(--rescate-cream); }
-.rescate-method dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.3rem; margin: 1.2rem 0; }
+.rescate-method dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem; margin: 1.2rem 0; }
 .rescate-method dt { font-weight: 700; margin-bottom: .35rem; }
 .rescate-method dd { margin: 0; }
 

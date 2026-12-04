@@ -7,7 +7,7 @@ import RescateIngreso from "@/components/tool/RescateIngreso.astro";
 import "@/styles/tools.css";
 import "@/styles/impacto-rescate.css";
 import { CAMARA, IMPACTO_RESCATE_PATH, IMPACTO_RESCATE_REVIEW, MINIMO, PONENCIA, SENADO,
-    TOPE_DECLARAR_PONENCIA, TOPE_DECLARAR_VIGENTE, contrastes } from "@/lib/impacto-rescate";
+    TOPE_DECLARAR_PONENCIA, TOPE_DECLARAR_VIGENTE, UMBRAL_SOBRETASA_UVT, UVT_2027_PROPUESTA, contrastes } from "@/lib/impacto-rescate";
 import { UVT_2026 } from "@/lib/ley-rescate";
 import { gruposRescate } from "@/lib/escenarios-rescate";
 import { formatCOP } from "@/lib/uvt";
@@ -21,6 +21,7 @@ const sources = [
     { href: SENADO, label: "Votación en el Senado" },
     { href: PONENCIA, label: "Ponencia del 2 de diciembre" },
     { href: "https://normograma.dian.gov.co/dian/compilacion/docs/resolucion_dian_0238_2025.htm", label: "UVT 2026 (DIAN)" },
+    { href: UVT_2027_PROPUESTA.fuente, label: "Proyecto de UVT 2027 (DIAN)" },
     { href: "https://dapre.presidencia.gov.co/normativa/normativa/DECRETO%20No.%200159%20DEL%2019%20DE%20FEBRERO%20DE%202026.pdf", label: "Salario mínimo 2026" },
     { href: "https://www.ugpp.gov.co/seguridad-social-trabajadores-independientes/", label: "Aportes del independiente (UGPP)" },
     { href: "https://normograma.dian.gov.co/dian/compilacion/docs/oficio_dian_3474_2019.htm", label: "Exclusión de IVA para equipos (DIAN)" },
@@ -32,7 +33,8 @@ const sources = [
 ];
 const faqs = [
     { question: "¿Ya me pueden cobrar estos cambios?", answer: "El proyecto pasó el primer debate el 4 de diciembre de 2026. A este corte faltan las plenarias y la sanción presidencial. La simulación usa la ponencia mayoritaria del 2 de diciembre, a la espera del texto consolidado de la votación." },
-    { question: "¿Cómo se calcula el impacto?", answer: `La comparación usa el salario mínimo de 2026 (${formatCOP(MINIMO)}) y la UVT de 2026 (${formatCOP(UVT_2026)}) en ambos escenarios. En renta se asumen doce sueldos iguales como único ingreso, aportes obligatorios y la exención laboral del 25 % con su tope. Prima, otros pagos, deducciones y retenciones podrían cambiar la liquidación real.` },
+    { question: "¿Para quién subiría la renta al 40 %?", answer: `Para las sociedades a tarifa general cuya renta líquida gravable alcance 38.000 UVT de 2027 a 2030. El umbral equivale a ${formatCOP(UMBRAL_SOBRETASA_UVT * UVT_2027_PROPUESTA.valor)} con la UVT que propone la DIAN para 2027. El impuesto final puede variar por los descuentos de ICA y 4x1000 previstos en el artículo 74 de la ponencia, si la empresa cumple sus condiciones.` },
+    { question: "¿Cómo se calcula el impacto?", answer: `En renta laboral se asumen doce sueldos iguales como único ingreso, aportes obligatorios y la exención laboral del 25 % con su tope. Prima, otros pagos, deducciones y retenciones podrían cambiar la liquidación real. Se usan el salario mínimo de 2026 (${formatCOP(MINIMO)}) y la UVT de 2026 (${formatCOP(UVT_2026)}) como referencia general. Renta empresarial, patrimonio y RUGE también permiten usar la UVT propuesta para 2027 (${formatCOP(UVT_2027_PROPUESTA.valor)}).` },
     { question: "¿Qué significa superar el tope para declarar?", answer: `La referencia de ingresos brutos pasa de ${formatCOP(TOPE_DECLARAR_VIGENTE)} a ${formatCOP(TOPE_DECLARAR_PONENCIA)} al año en pesos de 2026. La ponencia añade un criterio de más de 720 UVT de renta líquida gravable. Patrimonio bruto, consumos, consignaciones y responsabilidad de IVA también pueden generar la obligación de declarar.` },
 ];
 const jsonLd = toolJsonLd({ site: Astro.site!.href, path: IMPACTO_RESCATE_PATH, title, description, name: title,

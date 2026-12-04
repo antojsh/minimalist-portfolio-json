@@ -6,8 +6,14 @@ export const IMPACTO_RESCATE_REVIEW = "2026-12-04";
 export const PONENCIA = "https://www.camara.gov.co/wp-content/uploads/2026/12/proyectos-ley/publicaciones/proyecto-36548/INFORME-DE-PONENCIA-02_12_2026-VF.pdf";
 export const CAMARA = "https://www.camara.gov.co/ley-rescate-economico/";
 export const SENADO = "https://www.senado.gov.co/index.php/el-senado/noticias/7805-con-votaciones-en-bloque-se-acelera-el-tramite-del-rescate-economico";
+export const UVT_2027_PROPUESTA = {
+    valor: 55_673,
+    fuente: "https://www.dian.gov.co/Prensa/Paginas/NN-Proyecto-de-Resolucion-25-11-2026.aspx",
+};
+export const UMBRAL_SOBRETASA_UVT = 38_000;
+export const UMBRAL_PATRIMONIO_UVT = 72_000;
 export const MINIMO = WAGE_2026.salary;
-export const TOPE_PATRIMONIO = 72_000 * UVT_2026;
+export const TOPE_PATRIMONIO = UMBRAL_PATRIMONIO_UVT * UVT_2026;
 export const TOPE_DECLARAR_VIGENTE = 1_400 * UVT_2026;
 export const TOPE_DECLARAR_PONENCIA = 1_040 * UVT_2026;
 export const TOPE_CELULAR = 22 * UVT_2026;

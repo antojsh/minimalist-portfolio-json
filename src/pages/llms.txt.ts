@@ -4,7 +4,7 @@ import { FESTIVOS_YEARS, LAST_REVIEW, formatLong, getHolidays, getLongWeekends, 
 import { CITIES, dayFor, describe } from "@/lib/pico-y-placa";
 import { LIQUIDACION_REVIEW } from "@/lib/liquidacion";
 import { countBetween } from "@/lib/dias-habiles";
-import { SALARIO_MINIMO_REVIEW, employerCost, isRevealed, latestWage, nextWage } from "@/lib/salario-minimo";
+import { SALARIO_MINIMO_REVIEW, employerCost, isRevealed, latestWage, nextWage, wageAgreement, wageForTool } from "@/lib/salario-minimo";
 import { PRIMA_REVIEW, calculatePrima, formatCOP, getMinimumWage, transportLimit } from "@/lib/prima";
 import { IMPACTO_RESCATE_PATH } from "@/lib/impacto-rescate";
 
@@ -12,8 +12,13 @@ import { IMPACTO_RESCATE_PATH } from "@/lib/impacto-rescate";
 export const GET: APIRoute = ({ site }) => {
     const url = (path: string) => new URL(path, site).href;
     const wage = getMinimumWage(2026);
-    const latest = latestWage();
-    const hiring = employerCost(latest);
+    const toolWage = wageForTool();
+    const hiring = employerCost(toolWage);
+    const wageStatus = wageAgreement
+        ? `Acuerdo anunciado el ${wageAgreement.announcedOn}: ${formatCOP(toolWage.salary)} de salario y ${formatCOP(toolWage.transport)} de auxilio, para un total bruto de ${formatCOP(toolWage.salary + toolWage.transport)} si corresponde el auxilio. Son cifras para ${toolWage.year}, no para 2026. [Fuente del anuncio](${wageAgreement.source}); pendiente de publicación de los decretos.`
+        : isRevealed
+          ? `Salario mínimo de ${nextWage.year}: ${formatCOP(toolWage.salary)} (${latestWage().salaryDecree}). Auxilio de transporte: ${formatCOP(toolWage.transport)} (${latestWage().transportDecree}).`
+          : `El salario mínimo de ${nextWage.year} todavía no se conoce. La Comisión de Concertación tiene hasta el 15 de diciembre para un acuerdo y, si no lo hay, el Gobierno lo decreta a más tardar el 30 de diciembre (Ley 278 de 1996).`;
     const minimumPrima = calculatePrima({ salary: wage.salary, transport: true, start: "2026-07-01", end: "2026-12-31", wage });
 
     const body = `# ${basics.name}
@@ -26,7 +31,7 @@ export const GET: APIRoute = ({ site }) => {
 - [Herramientas](${url("/herramientas")}): índice de todas las herramientas gratis del sitio.
 ${FESTIVOS_YEARS.map((year) => `- [Festivos en Colombia ${year}](${url(`/festivos-colombia-${year}`)}): los ${getHolidays(year).length} festivos con su día de la semana, ${getLongWeekends(year).length} puentes, Semana Santa, días hábiles, planes de vacaciones y la Ley Emiliani.`).join("\n")}
 - [Calculadora de prima de servicios](${url("/calculadora-prima")}): calcula la prima de junio o diciembre con auxilio de transporte, pagos variables y días trabajados.
-- [Salario mínimo ${nextWage.year}](${url(`/salario-minimo-${nextWage.year}`)}): ${isRevealed ? "el valor oficial" : "cuándo se define"}, simulador del aumento, salario mínimo vigente y costo de contratar a alguien con el mínimo.
+- [Salario mínimo ${nextWage.year}](${url(`/salario-minimo-${nextWage.year}`)}): ${wageAgreement ? "cifras del acuerdo anunciado" : isRevealed ? "valores oficiales" : "cuándo se define y simulador del aumento"}, cuánto recibe el trabajador y costo de contratación.
 - [Contador de días hábiles](${url("/dias-habiles")}): días hábiles y calendario entre dos fechas, y fecha de vencimiento de un plazo en días hábiles, con los festivos de Colombia. ${FESTIVOS_YEARS.map((year) => `${year}: ${countBetween(`${year}-01-01`, `${year}-12-31`, { includeStart: true }).business} días hábiles`).join("; ")}.
 - [Simulador de crédito](${url("/simulador-credito")}): cuota mensual con tasa E.A., M.V. o N.A.M.V., cuota fija o abono constante a capital, seguros, abonos extra y tabla de amortización descargable. Cuota fija = monto × i ÷ (1 − (1 + i)^−n), con i = (1 + E.A.)^(1/12) − 1.
 - [Calculadora de interés compuesto](${url("/interes-compuesto")}): cuánto tendrás con aportes periódicos, cuánto ahorrar para una meta o en cuánto tiempo llegas; con capitalización nominal o efectiva, aportes que suben cada año, inflación, comisiones, impuestos, gráfica año a año, regla del 72 y costo de esperar. Funciona en varias monedas.
@@ -73,10 +78,10 @@ Revisado el ${PRIMA_REVIEW}. Según el artículo 306 del Código Sustantivo del 
 
 ## Salario mínimo en Colombia
 
-Revisado el ${SALARIO_MINIMO_REVIEW}. ${isRevealed ? `El salario mínimo de ${nextWage.year} es ${formatCOP(latest.salary)} (${latest.salaryDecree}).` : `El salario mínimo de ${nextWage.year} todavía no se conoce: la Comisión de Concertación negocia desde el 1 de diciembre, tiene hasta el 15 para un acuerdo y, si no lo hay, el Gobierno lo decreta a más tardar el 30 de diciembre (Ley 278 de 1996).`}
+Revisado el ${SALARIO_MINIMO_REVIEW}. ${wageStatus}
 
-- Salario mínimo vigente (${latest.year}): ${formatCOP(latest.salary)}, más ${formatCOP(latest.transport)} de auxilio de transporte.
-- Costo mensual de un empleado con el mínimo para una empresa exonerada de salud, SENA e ICBF (art. 114-1 E.T.): ${formatCOP(hiring.monthly)}, con pensión 12 %, ARL riesgo I 0,522 %, caja 4 % y prestaciones provisionadas (cesantías, intereses, prima y vacaciones).
+- En ${wage.year}: ${formatCOP(wage.salary)} de salario mínimo, más ${formatCOP(wage.transport)} de auxilio de transporte.
+- Costo mensual estimado en ${toolWage.year} para una empresa exonerada de salud, SENA e ICBF (art. 114-1 E.T.): ${formatCOP(hiring.monthly)}, con pensión 12 %, ARL riesgo I 0,522 %, caja 4 % y prestaciones provisionadas (cesantías, intereses, prima y vacaciones).
 
 ## Liquidación de un contrato de trabajo en Colombia
 

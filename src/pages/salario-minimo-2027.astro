@@ -1,8 +1,8 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import { basics } from "@cv";
-import { formatLong } from "@/lib/festivos";
-import { MINIMUM_WAGES, formatCOP, transportLimit } from "@/lib/prima";
+import { formatLong, todayInColombia } from "@/lib/festivos";
+import { formatCOP, getMinimumWage, transportLimit } from "@/lib/prima";
 import {
     SALARIO_MINIMO_REVIEW,
     employerCost,
@@ -12,7 +12,9 @@ import {
     monthlyHours,
     nextWage,
     takeHome,
+    wageAgreement,
     wageCalendar,
+    wageForTool,
     wageHistory,
     weeklyHours,
     withIncrease,
@@ -22,13 +24,17 @@ const LAW_278_URL = "https://www.funcionpublica.gov.co/eva/gestornormativo/norma
 const ET_URL = "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=6533";
 
 const YEAR = nextWage.year;
-// Si ya salió el decreto, todo lo de abajo se calcula con el nuevo; si no, con el vigente
-const current = latestWage();
-const previous = MINIMUM_WAGES.length > 1 ? MINIMUM_WAGES[MINIMUM_WAGES.length - 2] : undefined;
-const revealedIncrease = isRevealed && previous ? current.salary / previous.salary - 1 : 0;
+const current = wageForTool();
+const previous = getMinimumWage(YEAR - 1);
+const revealedIncrease = current.salary / previous.salary - 1;
+const { salaryDecree, transportDecree } = latestWage();
+const wageSource = wageAgreement ? "Acuerdo anunciado; pendiente de publicación de los decretos." : `${salaryDecree} y ${transportDecree}.`;
+const estimateNote = wageAgreement ? " Cálculo estimado con las cifras anunciadas para 2027." : "";
 
 const calendar = wageCalendar(YEAR);
 const decreeDeadline = calendar[2].date;
+const today = todayInColombia();
+const nextMilestone = calendar.find(({ date }) => date > today)?.date;
 const history = wageHistory();
 const pastIncreases = history.filter(({ year }) => year < YEAR).slice(-4).reverse();
 const defaultIncrease = pastIncreases.find(({ year }) => year === YEAR - 2)?.increase ?? 0.1;
@@ -58,7 +64,7 @@ const faqs = [
     isRevealed
         ? {
               question: `¿Cuánto es el salario mínimo ${YEAR} en Colombia?`,
-              answer: `${formatCOP(current.salary)} al mes, un aumento de ${pct(revealedIncrease)} frente a ${previous?.year}. El auxilio de transporte quedó en ${formatCOP(current.transport)}. Lo fijaron el ${current.salaryDecree} y el ${current.transportDecree}.`,
+              answer: `${formatCOP(current.salary)} al mes, un aumento de ${pct(revealedIncrease)} frente a ${previous.year}. El auxilio de transporte anunciado es de ${formatCOP(current.transport)}, para un total de ${formatCOP(current.salary + current.transport)} si te corresponde. ${wageSource}`,
           }
         : {
               question: `¿Cuánto es el salario mínimo ${YEAR} en Colombia?`,
@@ -66,7 +72,9 @@ const faqs = [
           },
     {
         question: `¿Cuándo se sabe el salario mínimo ${YEAR}?`,
-        answer: `La Ley 278 de 1996 fija el calendario: la Comisión de Concertación empieza el 1 de diciembre, tiene hasta el 15 para llegar a un acuerdo y, si no lo logra, el Gobierno lo fija por decreto a más tardar el 30 de diciembre. El nuevo valor rige desde el 1 de enero de ${YEAR}.`,
+        answer: wageAgreement
+            ? `El acuerdo se anunció el ${longDate(wageAgreement.announcedOn)} de ${YEAR - 1}. Los nuevos valores corresponden al periodo que empieza el 1 de enero de ${YEAR}.`
+            : `La Ley 278 de 1996 fija el 15 de diciembre como plazo inicial para llegar a un acuerdo. Si no hay consenso, el Gobierno fija el mínimo a más tardar el 30 de diciembre. El nuevo valor rige desde el 1 de enero de ${YEAR}.`,
     },
     {
         question: "¿Cómo se decide cuánto sube el salario mínimo?",
@@ -74,11 +82,11 @@ const faqs = [
     },
     {
         question: `¿Cuánto es el salario mínimo ${current.year} con auxilio de transporte?`,
-        answer: `${formatCOP(current.salary + current.transport)}: ${formatCOP(current.salary)} de salario más ${formatCOP(current.transport)} de auxilio de transporte. Después de descontar el 4 % de salud y el 4 % de pensión, al trabajador le llegan ${formatCOP(net)}.`,
+        answer: `${formatCOP(current.salary + current.transport)}: ${formatCOP(current.salary)} de salario más ${formatCOP(current.transport)} de auxilio de transporte. Después de descontar el 4 % de salud y el 4 % de pensión, el neto es de unos ${formatCOP(net)}.${estimateNote}`,
     },
     {
         question: `¿Cuánto le cuesta a una empresa un empleado con el mínimo en ${current.year}?`,
-        answer: `Unos ${formatCOP(cost.monthly)} al mes y ${formatCOP(cost.yearly)} al año, contando salario, auxilio, seguridad social y prestaciones. Si la empresa no está exonerada de salud, SENA e ICBF, sube a ${formatCOP(costFull.monthly)} al mes. A eso se suma la dotación.`,
+        answer: `Unos ${formatCOP(cost.monthly)} al mes y ${formatCOP(cost.yearly)} al año, contando salario, auxilio, seguridad social y prestaciones. Si la empresa no está exonerada de salud, SENA e ICBF, sube a ${formatCOP(costFull.monthly)} al mes. A eso se suma la dotación.${estimateNote}`,
     },
     {
         question: "¿Qué empresas no pagan salud, SENA ni ICBF?",
@@ -86,15 +94,15 @@ const faqs = [
     },
     {
         question: "¿Cuánto cuesta una empleada doméstica con el mínimo?",
-        answer: `Quien contrata a una sola persona como persona natural no está exonerado de salud, así que paga el 8,5 %, además de pensión, ARL, caja de compensación y prestaciones. El servicio doméstico no paga SENA ni ICBF. Con el mínimo de ${current.year} son unos ${formatCOP(costFull.monthly - (costFull.items.find((item) => item.key === "sena")?.value ?? 0) - (costFull.items.find((item) => item.key === "icbf")?.value ?? 0))} al mes.`,
+        answer: `Quien contrata a una sola persona como persona natural no está exonerado de salud, así que paga el 8,5 %, además de pensión, ARL, caja de compensación y prestaciones. El servicio doméstico no paga SENA ni ICBF. Con el mínimo de ${current.year} son unos ${formatCOP(costFull.monthly - (costFull.items.find((item) => item.key === "sena")?.value ?? 0) - (costFull.items.find((item) => item.key === "icbf")?.value ?? 0))} al mes.${estimateNote}`,
     },
     {
         question: "¿Qué cosas suben cuando sube el salario mínimo?",
-        answer: `El auxilio de transporte, la pensión mínima (que es igual al salario mínimo), el tope para recibir auxilio (dos mínimos, hoy ${formatCOP(limit)}), el salario integral (mínimo 13 salarios mínimos) y la base mínima de cotización de los independientes. Muchas multas y trámites ya no se calculan en salarios mínimos sino en UVT.`,
+        answer: `Cambian la pensión mínima (igual al salario mínimo), el tope para recibir el auxilio (dos salarios mínimos: ${formatCOP(limit)} en ${current.year}), el mínimo para el salario integral (13 salarios mínimos) y la base mínima de cotización de los independientes. El monto del auxilio se fija por separado. Muchas multas y trámites se calculan en UVT.`,
     },
     {
         question: `¿Cuánto vale la hora y el día con el mínimo de ${current.year}?`,
-        answer: `El día vale ${formatCOP(dailyWage)} (salario ÷ 30). La hora ordinaria vale ${formatCOP(hourlyWage)} con la jornada de ${weeklyHours(`${current.year}-12-31`)} horas semanales de la Ley 2101 de 2021, que da ${hours} horas al mes.`,
+        answer: `El día vale ${formatCOP(dailyWage)} (salario ÷ 30). La hora ordinaria vale ${formatCOP(hourlyWage)} con la jornada de ${weeklyHours(`${current.year}-12-31`)} horas semanales de la Ley 2101 de 2021, que da ${hours} horas al mes.${estimateNote}`,
     },
 ];
 
@@ -106,7 +114,7 @@ const title = isRevealed
 const description = isRevealed
     ? `El salario mínimo ${YEAR} quedó en ${formatCOP(current.salary)} y el auxilio de transporte en ${formatCOP(current.transport)}. Mira cuánto recibes y cuánto cuesta contratar a alguien con el mínimo.`
     : `El salario mínimo ${YEAR} se define en diciembre. Mientras tanto: el de ${current.year} es ${formatCOP(current.salary)}, simula el aumento y mira cuánto cuesta contratar a alguien con el mínimo.`;
-const ogPath = `/og/salario-minimo-${YEAR}.png`;
+const ogPath = `/og/salario-minimo-${YEAR}${isRevealed ? "-acuerdo" : ""}.png`;
 const image = new URL(ogPath, site).href;
 const personId = new URL("/#person", site).href;
 
@@ -159,7 +167,9 @@ const jsonLd = {
     title={title}
     description={description}
     image={ogPath}
-    imageAlt={isRevealed
+    imageAlt={wageAgreement
+        ? `Acuerdo del salario mínimo ${YEAR}: ${formatCOP(current.salary)} más ${formatCOP(current.transport)} de auxilio de transporte`
+        : isRevealed
         ? `Salario mínimo ${YEAR} en Colombia: ${formatCOP(current.salary)}`
         : `Salario mínimo ${YEAR} en Colombia: todavía por definir`}
     imageWidth={1200}
@@ -194,7 +204,7 @@ const jsonLd = {
             <div class="board" role="img" aria-label={isRevealed ? `${formatCOP(current.salary)} al mes` : "Valor todavía por definir"}>
                 <p class="board-label" aria-hidden="true">
                     <span>Colombia · SMMLV {YEAR}</span>
-                    <span class="status">{isRevealed ? "Confirmado" : "Por definir"}</span>
+                    <span class="status">{wageAgreement ? "Acuerdo anunciado" : isRevealed ? "Confirmado" : "Por definir"}</span>
                 </p>
                 <p class="flaps" aria-hidden="true" data-flaps>
                     {
@@ -221,10 +231,10 @@ const jsonLd = {
             {
                 isRevealed ? (
                     <p class="lead">
-                        Ya es oficial: el salario mínimo de {YEAR} es <strong>{formatCOP(current.salary)}</strong>, un
-                        aumento de <strong>{pct(revealedIncrease)}</strong> frente a los {formatCOP(previous?.salary ?? 0)} de{" "}
-                        {previous?.year}. Con el auxilio de transporte de {formatCOP(current.transport)}, quien gana el mínimo
-                        recibe {formatCOP(current.salary + current.transport)} al mes.
+                        {wageAgreement ? "El Gobierno anunció el acuerdo: el salario mínimo para" : "El salario mínimo de"}{" "}
+                        {YEAR} es de <strong>{formatCOP(current.salary)}</strong>, un aumento de <strong>{pct(revealedIncrease)}</strong>{" "}
+                        frente a {YEAR - 1}. Con el auxilio de transporte de {formatCOP(current.transport)}, el total bruto
+                        es de <strong>{formatCOP(current.salary + current.transport)}</strong> al mes para quienes tienen derecho al auxilio.
                     </p>
                 ) : (
                     <p class="lead">
@@ -237,10 +247,17 @@ const jsonLd = {
                 )
             }
 
+            {wageAgreement && (
+                <p class="updated">
+                    Cifras anunciadas para el <strong>1 de enero de {YEAR}</strong>. Hasta el 31 de diciembre de {previous.year}
+                    {" "}aplican <strong>{formatCOP(previous.salary)}</strong> de salario y {formatCOP(previous.transport)} de auxilio.
+                </p>
+            )}
+
             <ol class="timeline" aria-label={`Calendario del salario mínimo ${YEAR}`}>
                 {
                     calendar.map(({ date, label, text }) => (
-                        <li data-date={date} data-state={isRevealed ? "done" : undefined}>
+                        <li data-date={date} data-state={date <= today ? "done" : date === nextMilestone ? "next" : undefined}>
                             <time datetime={date}>{longDate(date)}</time>
                             <strong>{label}</strong>
                             <span>{text}</span>
@@ -251,8 +268,7 @@ const jsonLd = {
 
             <p class="updated">
                 Actualizado el <time datetime={SALARIO_MINIMO_REVIEW}>{longDate(SALARIO_MINIMO_REVIEW)} de {SALARIO_MINIMO_REVIEW.slice(0, 4)}</time>
-                · Según la <a href={LAW_278_URL} rel="noopener">Ley 278 de 1996</a>, el {current.salaryDecree} y el
-                {current.transportDecree}
+                {" "}· {wageAgreement ? <a href={wageAgreement.source} rel="noopener">Fuente del anuncio</a> : wageSource}
             </p>
         </section>
 
@@ -322,8 +338,7 @@ const jsonLd = {
             <header class="head">
                 <h2 id="hoy-titulo">El salario mínimo {current.year}</h2>
                 <p>
-                    {current.salaryDecree} y {current.transportDecree}. Rige del 1 de enero al 31 de diciembre de
-                    {" "}{current.year}.
+                    {wageSource}{estimateNote} Periodo: del 1 de enero al 31 de diciembre de {current.year}.
                 </p>
             </header>
 
@@ -342,7 +357,7 @@ const jsonLd = {
                     <dd>{formatCOP(current.salary + current.transport)}</dd>
                 </div>
                 <div>
-                    <dt>Le llega al trabajador</dt>
+                    <dt>{wageAgreement ? "Neto estimado" : "Le llega al trabajador"}</dt>
                     <dd>{formatCOP(net)}</dd>
                     <small>Menos 4 % de salud y 4 % de pensión</small>
                 </div>
@@ -360,7 +375,7 @@ const jsonLd = {
 
         <section id="costo" aria-labelledby="costo-titulo">
             <header class="head">
-                <h2 id="costo-titulo">Cuánto cuesta contratar a alguien con el mínimo</h2>
+                <h2 id="costo-titulo">{wageAgreement ? "Costo estimado de contratar" : "Cuánto cuesta contratar"} con el mínimo de {current.year}</h2>
                 <p>
                     Por cada peso de salario, la empresa pone <strong data-cost="factor">{cost.factor.toFixed(2).replace(".", ",")}</strong>.
                     Las prestaciones se pagan en fechas distintas, pero aquí van mes a mes, como se provisionan.
@@ -511,7 +526,8 @@ const jsonLd = {
             <p>
                 Hecho por <a href="/">{basics.name}</a>, desarrollador en {basics.location.city}. Fuentes:
                 <a href={LAW_278_URL} rel="noopener">Ley 278 de 1996</a>,
-                <a href={ET_URL} rel="noopener">Estatuto Tributario</a>, {current.salaryDecree} y {current.transportDecree}.
+                <a href={ET_URL} rel="noopener">Estatuto Tributario</a>,{" "}
+                {wageAgreement ? <><a href={wageAgreement.source} rel="noopener">anuncio del acuerdo para {YEAR}</a>.</> : wageSource}
             </p>
             <p>
                 También te sirve: <a href="/calculadora-prima">Calculadora de prima</a> ·
@@ -526,19 +542,18 @@ const jsonLd = {
 <script>
     import { formatLong, todayInColombia } from "@/lib/festivos";
     import { formatCOP } from "@/lib/prima";
-    import { employerCost, formatPercent, latestWage, takeHome, withIncrease } from "@/lib/salario-minimo";
+    import { employerCost, formatPercent, takeHome, wageForTool, withIncrease } from "@/lib/salario-minimo";
 
-    const current = latestWage();
+    const current = wageForTool();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const today = todayInColombia();
     const dayNumber = (date: string) => Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10)) / 86_400_000;
 
     // Calendario: qué ya pasó y qué sigue, con la fecha de hoy
     const milestones = [...document.querySelectorAll<HTMLElement>(".timeline li")];
+    const next = milestones.find((item) => item.dataset.date! > today);
+    for (const item of milestones) item.dataset.state = item.dataset.date! <= today ? "done" : item === next ? "next" : "";
     if (!document.querySelector(".hero[data-revealed]")) {
-        const next = milestones.find((item) => item.dataset.date! >= today);
-        for (const item of milestones) item.dataset.state = item.dataset.date! < today ? "done" : item === next ? "next" : "";
-
         const countdown = document.querySelector<HTMLElement>("[data-countdown]");
         const deadline = milestones[2]?.dataset.date;
         if (countdown && deadline) {

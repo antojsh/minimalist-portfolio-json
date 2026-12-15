@@ -15,9 +15,8 @@ export interface MinimumWage {
 }
 
 /**
- * Salario mínimo del año que viene. Mientras sea null, la página /salario-minimo-2027 muestra
- * que todavía no se sabe. Cuando salgan los decretos de diciembre, llena estos valores y listo:
- * la página, la prima y la liquidación lo empiezan a usar solos.
+ * Salario mínimo del año que viene para las calculadoras laborales. Completar solo con los
+ * decretos publicados. La página de salario mínimo puede mostrar antes las cifras anunciadas.
  */
 export const NEXT_MINIMUM_WAGE = {
     year: 2027,
@@ -48,7 +47,7 @@ export const getMinimumWage = (year: number) =>
     MINIMUM_WAGES.find((wage) => wage.year === year) ?? MINIMUM_WAGES[MINIMUM_WAGES.length - 1];
 
 /** El auxilio de transporte se paga a quien gana hasta dos salarios mínimos */
-export const transportLimit = (wage: MinimumWage) => wage.salary * 2;
+export const transportLimit = (wage: Pick<MinimumWage, "salary">) => wage.salary * 2;
 
 export interface Semester {
     year: number;

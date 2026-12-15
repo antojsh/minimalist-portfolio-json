@@ -5,7 +5,7 @@ import { basics } from "@cv";
 import { FESTIVOS_YEARS, getHolidays } from "@/lib/festivos";
 import { countBetween } from "@/lib/dias-habiles";
 import { calculatePrima, formatCOP, getMinimumWage } from "@/lib/prima";
-import { isRevealed, latestWage, nextWage } from "@/lib/salario-minimo";
+import { isRevealed, nextWage, wageAgreement, wageForTool } from "@/lib/salario-minimo";
 import { simulate as simulateCredit } from "@/lib/credito";
 import { formatCompact, simulate as simulateSavings } from "@/lib/interes-compuesto";
 import { wheelSegments } from "@/lib/ruleta";
@@ -111,9 +111,11 @@ const groups: { title: string; intro: string; tools: Tool[] }[] = [
             {
                 href: `/salario-minimo-${nextWage.year}`,
                 title: `Salario mínimo ${nextWage.year}`,
-                text: "Cuándo se define, simulador del aumento y cuánto cuesta contratar a alguien con el mínimo.",
-                preview: isRevealed ? formatCOP(latestWage().salary) : "$?.???.???",
-                caption: isRevealed ? `mínimo ${nextWage.year}` : "por definir",
+                text: isRevealed
+                    ? "Salario, auxilio de transporte, cuánto te llega y cuánto cuesta contratar con el mínimo."
+                    : "Cuándo se define, simulador del aumento y cuánto cuesta contratar a alguien con el mínimo.",
+                preview: isRevealed ? formatCOP(wageForTool().salary) : "$?.???.???",
+                caption: wageAgreement ? "acuerdo anunciado" : isRevealed ? `mínimo ${nextWage.year}` : "por definir",
                 tone: "ink",
             },
         ],

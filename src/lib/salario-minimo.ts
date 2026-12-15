@@ -4,7 +4,7 @@
 import { MINIMUM_WAGES, NEXT_MINIMUM_WAGE, isNextWageKnown, type MinimumWage } from "@/lib/prima";
 
 /** Última vez que se revisaron los valores y las normas */
-export const SALARIO_MINIMO_REVIEW = "2026-11-05";
+export const SALARIO_MINIMO_REVIEW = "2026-12-15";
 
 /** Años anteriores, solo para la tabla del histórico */
 const PAST_WAGES = [
@@ -16,25 +16,47 @@ const PAST_WAGES = [
 ];
 
 export const nextWage = NEXT_MINIMUM_WAGE;
-export const isRevealed = isNextWageKnown(NEXT_MINIMUM_WAGE);
+
+// El anuncio se puede publicar sin activar los importes en las demás calculadoras.
+const AGREEMENT = {
+    year: 2027,
+    salary: 1_927_746,
+    transport: 294_254,
+    announcedOn: "2026-12-15",
+    source: "https://elpais.com/america-colombia/2026-12-15/de-la-espriella-anuncia-un-aumento-del-salario-minimo-en-101-queda-en-2222000-pesos.html",
+};
+
+const hasDecrees = isNextWageKnown(nextWage);
+export const wageAgreement = !hasDecrees && nextWage.year === AGREEMENT.year ? AGREEMENT : undefined;
+export const isRevealed = hasDecrees || wageAgreement != null;
 
 /** El último salario mínimo que ya se conoce */
 export const latestWage = (): MinimumWage => MINIMUM_WAGES[MINIMUM_WAGES.length - 1];
 
+export const wageForTool = (): Pick<MinimumWage, "year" | "salary" | "transport"> => wageAgreement ?? latestWage();
+
 /** Histórico con el aumento de cada año frente al anterior */
 export function wageHistory() {
-    const all = [...PAST_WAGES, ...MINIMUM_WAGES.map(({ year, salary, transport }) => ({ year, salary, transport }))];
-    return all.slice(1).map((wage, index) => ({ ...wage, increase: wage.salary / all[index].salary - 1 }));
+    const all = [...PAST_WAGES, ...MINIMUM_WAGES, ...(wageAgreement ? [wageAgreement] : [])];
+    return all.slice(1).map(({ year, salary, transport }, index) => ({ year, salary, transport, increase: salary / all[index].salary - 1 }));
 }
 
 /** Plazos de la Ley 278 de 1996 para fijar el salario del año siguiente */
 export function wageCalendar(year: number) {
     const before = year - 1;
+    const effective = { date: `${year}-01-01`, label: "Empieza a regir", text: "El nuevo salario mínimo aplica desde este día." };
+    if (year === AGREEMENT.year) {
+        return [
+            { date: "2026-11-27", label: "Se instala la mesa", text: "Empresarios, sindicatos y Gobierno se sientan a negociar." },
+            { date: AGREEMENT.announcedOn, label: "Acuerdo anunciado", text: "El Gobierno anuncia el salario y el auxilio de transporte acordados." },
+            effective,
+        ];
+    }
     return [
         { date: `${before}-12-01`, label: "Arranca la mesa", text: "Empresarios, sindicatos y Gobierno se sientan a negociar." },
         { date: `${before}-12-15`, label: "Plazo para el acuerdo", text: "Si no hay consenso, cada parte deja por escrito su propuesta." },
         { date: `${before}-12-30`, label: "Plazo para el decreto", text: "Sin acuerdo, el Gobierno lo fija por decreto." },
-        { date: `${year}-01-01`, label: "Empieza a regir", text: "Todos los salarios mínimos se ajustan desde este día." },
+        effective,
     ];
 }
 

@@ -25,7 +25,7 @@ const stars = [
 
 <header id="inicio">
   <div class="scene no-print" aria-hidden="true">
-    <img src="/barranquilla.webp" alt="" width="1774" height="887" fetchpriority="high" />
+    <img src="/barranquilla-balanced.webp" alt="" width="1774" height="887" fetchpriority="high" />
     {
       stars.map(([x, y], i) => (
         <i style={`left:${x}%;top:${y}%;animation-delay:-${i * 1.3}s`} />
@@ -182,17 +182,28 @@ const stars = [
 
     .scene img {
       top: auto;
-      height: min(100%, 59vw);
+      height: min(100%, 50vw);
       object-fit: cover;
-      object-position: 72% 48%;
+      object-position: center 42%;
       mask-image: linear-gradient(transparent, black 15%);
     }
 
     .scene::after {
       content: "";
+      --copy-start: calc((100% - var(--page-width)) / 2);
       background:
-        linear-gradient(0deg, var(--background), transparent 17%),
-        linear-gradient(90deg, #0c0a28ce 10%, #0c0a28ce 29%, #0c0a2880 42%, transparent 62%);
+        linear-gradient(0deg, var(--background), transparent 21%),
+        radial-gradient(
+          ellipse 29rem 11rem at calc(var(--copy-start) + 22rem) 36%,
+          #120c37bf 40%,
+          transparent
+        ),
+        radial-gradient(
+          ellipse 24rem 16rem at calc(var(--copy-start) + 9rem) 42%,
+          #0c092be6,
+          #150b39bf 47%,
+          transparent
+        );
     }
 
     .copy,
@@ -202,7 +213,7 @@ const stars = [
     }
 
     .copy {
-      padding-block: 2rem 3rem;
+      padding-block: 2rem clamp(6rem, 40svh - 10rem, 17rem);
     }
 
     .hello {
@@ -229,7 +240,7 @@ const stars = [
     .role {
       margin-top: 10px;
       font: 500 clamp(2rem, 3.2vw, 3rem)/1.15 var(--font-pixel);
-      color: var(--lavender);
+      color: #d0bdff;
       letter-spacing: -0.015em;
     }
 
@@ -237,7 +248,7 @@ const stars = [
       margin-top: 24px;
       max-width: min(39vw, 430px);
       text-wrap: balance;
-      font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+      font-size: clamp(1.05rem, 1.4vw, 1.125rem);
       line-height: 1.6;
       color: var(--text);
     }
@@ -254,6 +265,11 @@ const stars = [
     .actions {
       gap: 22px;
       margin-top: 34px;
+    }
+
+    .actions :global(.socials a:not(:hover)) {
+      background: #140f32b3;
+      border-color: #ffffff59;
     }
 
     .primary {
@@ -431,11 +447,6 @@ const stars = [
   }
 
   @media screen and (min-width: 761px) and (max-width: 1100px) {
-    .scene::after {
-      background:
-        linear-gradient(0deg, var(--background), transparent 21%),
-        linear-gradient(90deg, #0c0a28 8%, #0c0a28cb 35%, transparent 67%);
-    }
     .intro {
       max-width: 44vw;
     }

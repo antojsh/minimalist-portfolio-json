@@ -21,7 +21,8 @@ import {
     formatDay,
     shortDay,
 } from "@/lib/renta-2027";
-import { RESCATE_STATUS, TABLE_241_NOW, firstTaxedSalary, rentaFor } from "@/lib/ley-rescate";
+import { CONCILIADO } from "@/lib/impacto-rescate";
+import { TABLE_241_NOW, firstTaxedSalary, rentaFor } from "@/lib/ley-rescate";
 import { formatCOP, formatNumber } from "@/lib/uvt";
 import { articleJsonLd, longDate } from "@/lib/seo";
 
@@ -101,7 +102,7 @@ const faqs = [
     },
     {
         question: `¿La Ley de Rescate Económico cambia la declaración de ${DECLARATION_YEAR}?`,
-        answer: `No. La tabla nueva de renta del proyecto, con el tramo del 9 %, y la eliminación de la deducción de 72 UVT por dependiente aplicarían desde el año gravable ${DECLARATION_YEAR}, que se declara en ${DECLARATION_YEAR + 1}. Lo que declaras en ${DECLARATION_YEAR} sigue las reglas de la Ley 2277 de 2022.`,
+        answer: `No. En 2027 declaras el año gravable 2026. El conciliado aprobado propone un tramo del 9 % y reemplaza las 72 UVT por 40 UVT por dependiente, hasta cuatro, para el año gravable 2027, que se declara en 2028. Está pendiente de sanción y publicación.`,
     },
     {
         question: "Si me hicieron retención en la fuente, ¿igual tengo que declarar?",
@@ -176,7 +177,7 @@ const jsonLd = articleJsonLd({
             </p>
             <p class="updated">
                 Por <a href="/">Antonio Sierra</a> · <time datetime={RENTA_2027_PUBLISHED}>{longDate(RENTA_2027_PUBLISHED)}</time>
-                {RENTA_2027_REVIEW !== RENTA_2027_PUBLISHED && <> · Revisado el <time datetime={RENTA_2027_REVIEW}>{longDate(RENTA_2027_REVIEW)}</time></>}
+                · Revisado el <time datetime={RENTA_2027_REVIEW}>{longDate(RENTA_2027_REVIEW)}</time>
                 · Lectura de 12 minutos
             </p>
         </header>
@@ -224,7 +225,7 @@ const jsonLd = articleJsonLd({
                     <li><a href="#cuanto">Cuánto pagarías, con calculadora</a></li>
                     <li><a href="#restar">Lo que puedes restar</a></li>
                     <li><a href="#documentos">Qué documentos ir guardando</a></li>
-                    <li><a href="#reforma">La Ley de Rescate y el decreto que se cayó</a></li>
+                    <li><a href="#reforma">La reforma y el decreto que se cayó</a></li>
                     <li><a href="#errores">Errores comunes y sanciones</a></li>
                 </ul>
             </nav>
@@ -659,15 +660,13 @@ const jsonLd = articleJsonLd({
                 <div class="prose">
                     <h3>La Ley de Rescate Económico</h3>
                     <p>
-                        El proyecto del gobierno de Abelardo de la Espriella trae un tramo nuevo de renta del 9&nbsp;%, baja el tope de la renta
-                        exenta y elimina la deducción de 72&nbsp;UVT por dependiente. Pero esos cambios aplicarían al <strong>año gravable
-                        {DECLARATION_YEAR}</strong>, que se declara en {DECLARATION_YEAR + 1}.
-                        {RESCATE_STATUS.isLaw ? " Ya es ley, pero no cambia esta declaración." : ` Hoy: ${RESCATE_STATUS.label.toLowerCase()}.`}
+                        El conciliado aprobado el 21 de diciembre está pendiente de sanción y publicación. No cambia los topes,
+                        la fórmula ni las fechas de la declaración de 2027, correspondiente al <strong>año gravable 2026</strong>.
                     </p>
                     <p>
-                        En la práctica, la declaración de {DECLARATION_YEAR} es la <strong>última con las reglas actuales</strong> si la reforma
-                        se aprueba como está. Lo que sí te tocaría desde enero es la retención mensual, que se ajustaría a la tabla nueva.
-                        Lo explico con calculadoras en <a href="/blog/ley-de-rescate-economico">La Ley de Rescate Económico, explicada fácil</a>.
+                        Para el año gravable 2027, declarado en 2028, el artículo 52 reemplaza las 72 UVT por
+                        <strong>40 UVT por dependiente, hasta cuatro</strong>; no elimina la deducción.
+                        Consulta el <a href={CONCILIADO}>artículo 52 del conciliado</a> y <a href="/blog/ley-de-rescate-economico">la guía de la reforma</a>.
                     </p>
                 </div>
                 <div class="prose">

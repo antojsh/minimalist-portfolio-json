@@ -1,21 +1,25 @@
-import { rentaFor, UVT_2026, WAGE_2026 } from "@/lib/ley-rescate";
+import { solidarityRate } from "@/lib/liquidacion";
+import { TABLE_241_NOW, taxFromTable, UVT_2026, type Bracket } from "@/lib/ley-rescate";
+import { getMinimumWage } from "@/lib/prima";
+import { wageAgreement } from "@/lib/salario-minimo";
 import { formatCOP } from "@/lib/uvt";
 
 export const IMPACTO_RESCATE_PATH = "/calculadora-ley-de-rescate";
-export const IMPACTO_RESCATE_REVIEW = "2026-12-04";
-export const PONENCIA = "https://www.camara.gov.co/wp-content/uploads/2026/12/proyectos-ley/publicaciones/proyecto-36548/INFORME-DE-PONENCIA-02_12_2026-VF.pdf";
+export const IMPACTO_RESCATE_REVIEW = "2026-12-22";
+export const CONCILIADO = "https://www.camara.gov.co/wp-content/uploads/2026/12/proyectos-ley/publicaciones/proyecto-36548/FINAL-TEXTO-CONCILIADO_20_12_26_9-PM-1.pdf";
 export const CAMARA = "https://www.camara.gov.co/ley-rescate-economico/";
-export const SENADO = "https://www.senado.gov.co/index.php/el-senado/noticias/7805-con-votaciones-en-bloque-se-acelera-el-tramite-del-rescate-economico";
+export const CAMARA_APROBACION = "https://www.camara.gov.co/la-camara-de-representantes-aprobo-la-conciliacion-de-la-ley-de-rescate-fiscal/";
+export const SENADO_APROBACION = "https://www.senado.gov.co/index.php/el-senado/noticias/7861-plenaria-aprobo-la-conciliacion-de-la-ley-de-rescate-economico";
 export const UVT_2027_PROPUESTA = {
     valor: 55_673,
-    fuente: "https://www.dian.gov.co/Prensa/Paginas/NN-Proyecto-de-Resolucion-25-11-2026.aspx",
+    fuente: "https://www.dian.gov.co/normatividad/Proyectosnormas/Proyecto-Resolucion-000000-de-25-11-2026.pdf",
 };
 export const UMBRAL_SOBRETASA_UVT = 38_000;
 export const UMBRAL_PATRIMONIO_UVT = 72_000;
-export const MINIMO = WAGE_2026.salary;
-export const TOPE_PATRIMONIO = UMBRAL_PATRIMONIO_UVT * UVT_2026;
-export const TOPE_DECLARAR_VIGENTE = 1_400 * UVT_2026;
-export const TOPE_DECLARAR_PONENCIA = 1_040 * UVT_2026;
+const WAGE_REFERENCE = { ...getMinimumWage(2027), ...(wageAgreement ?? {}) };
+export const MINIMO = WAGE_REFERENCE.salary;
+export const TOPE_DECLARAR_VIGENTE = 1_400 * UVT_2027_PROPUESTA.valor;
+export const TOPE_DECLARAR_CONCILIADO = 1_040 * UVT_2027_PROPUESTA.valor;
 export const TOPE_CELULAR = 22 * UVT_2026;
 export const TOPE_COMPUTADOR = 50 * UVT_2026;
 
@@ -28,37 +32,60 @@ export function readRescatePesos(input: string, minimo = 0, maximo = 99_999_999_
     return value >= minimo && value <= maximo ? value : null;
 }
 
-// Ponencia mayoritaria, art. 27. Los límites superiores son inclusivos.
+// Art. 25 del conciliado. El tramo se aplica sobre todo el IBC, no solo el exceso.
 const TRAMOS_SALUD = [
-    { hasta: 2, empleado: 0.04, independiente: 0.125 },
-    { hasta: 3, empleado: 0.045, independiente: 0.13 },
-    { hasta: 4, empleado: 0.05, independiente: 0.13 },
-    { hasta: 5, empleado: 0.06, independiente: 0.135 },
-    { hasta: 10, empleado: 0.07, independiente: 0.14 },
-    { hasta: 15, empleado: 0.08, independiente: 0.145 },
-    { hasta: 20, empleado: 0.085, independiente: 0.15 },
-    { hasta: 25, empleado: 0.09, independiente: 0.155 },
+    { hasta: 3, empleado: 0.04, independiente: 0.125 },
+    { hasta: 4, empleado: 0.045, independiente: 0.13 },
+    { hasta: 10, empleado: 0.055, independiente: 0.135 },
+    { hasta: 20, empleado: 0.06, independiente: 0.14 },
+    { hasta: 25, empleado: 0.065, independiente: 0.14 },
 ] as const;
 
 export function calcularSalud(perfil: Perfil, ingreso: number) {
     const base = Math.min(25 * MINIMO, perfil === "empleado" ? ingreso : ingreso < MINIMO ? 0 : Math.max(MINIMO, ingreso * 0.4));
     const tarifaVigente = TRAMOS_SALUD[0][perfil];
     const tramo = TRAMOS_SALUD.find(({ hasta }) => base <= hasta * MINIMO) ?? TRAMOS_SALUD[TRAMOS_SALUD.length - 1];
-    const tarifaPonencia = tramo[perfil];
+    const tarifaConciliado = tramo[perfil];
     const vigente = Math.round(base * tarifaVigente);
-    const ponencia = Math.round(base * tarifaPonencia);
-    return { base, tarifaVigente, tarifaPonencia, vigente, ponencia, diferencia: ponencia - vigente };
+    const conciliado = Math.round(base * tarifaConciliado);
+    return { base, tarifaVigente, tarifaConciliado, vigente, conciliado, diferencia: conciliado - vigente };
 }
 
-export function calcularRentaLaboral(sueldo: number) {
-    const { vigente, ponencia } = calcularSalud("empleado", sueldo);
-    const actual = rentaFor(sueldo, 0, "now", vigente);
-    const propuesta = rentaFor(sueldo, 0, "new", ponencia);
+// Art. 48, tabla general. La Fuerza Pública tiene una tabla separada.
+const TABLE_241_CONCILIADO: Bracket[] = [
+    { from: 0, to: 720, rate: 0, plus: 0 },
+    { from: 720, to: 1_090, rate: 0.09, plus: 0 },
+    { from: 1_090, to: 1_700, rate: 0.19, plus: 33 },
+    { from: 1_700, to: 4_100, rate: 0.28, plus: 149 },
+    { from: 4_100, to: 8_670, rate: 0.33, plus: 821 },
+    { from: 8_670, to: 18_970, rate: 0.35, plus: 2_329 },
+    { from: 18_970, to: 31_000, rate: 0.37, plus: 5_934 },
+    { from: 31_000, to: Infinity, rate: 0.39, plus: 10_385 },
+];
+
+export function calcularRentaLaboral(sueldo: number, dependientes = 0) {
+    const { base, vigente, conciliado } = calcularSalud("empleado", sueldo);
+    const ingreso = sueldo * 12;
+    const pension = base * 12 * (0.04 + solidarityRate(base, WAGE_REFERENCE));
+    const uvt = UVT_2027_PROPUESTA.valor;
+    const count = Math.max(0, Math.min(4, Math.trunc(dependientes)));
+
+    const liquidar = (saludMensual: number, exentaUvt: number, limiteUvt: number, dependienteUvt: number, tabla: Bracket[]) => {
+        const neto = Math.max(0, ingreso - pension - saludMensual * 12);
+        const exenta = Math.min(neto * 0.25, exentaUvt * uvt, neto * 0.4, limiteUvt * uvt);
+        const deduccion = count * dependienteUvt * uvt; // adición, fuera del límite general
+        const taxableUvt = Math.max(0, neto - exenta - deduccion) / uvt;
+        const { tax, bracket } = taxFromTable(tabla, taxableUvt);
+        return { taxableUvt, tax: Math.round(tax * uvt / 1_000) * 1_000, bracket };
+    };
+
+    const actual = liquidar(vigente, 790, 1_340, 72, TABLE_241_NOW);
+    const propuesta = liquidar(conciliado, 630, 1_180, 40, TABLE_241_CONCILIADO);
     return {
         actual,
         propuesta,
-        superaTopeVigente: actual.income >= TOPE_DECLARAR_VIGENTE,
-        superaTopePonencia: propuesta.income >= TOPE_DECLARAR_PONENCIA || propuesta.taxableUvt > 720,
+        superaTopeVigente: ingreso >= TOPE_DECLARAR_VIGENTE,
+        superaTopeConciliado: ingreso >= TOPE_DECLARAR_CONCILIADO || propuesta.taxableUvt > 720,
     };
 }
 
@@ -69,24 +96,20 @@ export function calcularIvaEquipo(precio: number, tope: number) {
 }
 
 export const contrastes = [
-    { tema: "Impuesto al patrimonio", estado: "Alivio propuesto", tono: "alivio",
-        detalle: `La ponencia deroga este impuesto y conserva las obligaciones de años anteriores. ${formatCOP(TOPE_PATRIMONIO)} equivale a 72.000 UVT de 2026, el umbral general de patrimonio líquido al 1 de enero. La derogatoria tendría que entrar en vigor para cambiar el cobro.`, pagina: 577, articulo: "Art. 152" },
-    { tema: "Salud si tienes empleo", estado: "Depende de tu sueldo", tono: "cambio",
-        detalle: `Con $3.500.000 sigues en 4 % usando las cifras de 2026. El 4,5 % empieza al superar ${formatCOP(2 * MINIMO)} y la escala llega a 9 %. El tramo depende del salario mínimo del año en que rija.`, pagina: 453, articulo: "Art. 27" },
-    { tema: "Renta con sueldo de $5 millones", estado: "Depende de tu base", tono: "cambio",
-        detalle: `La ponencia baja el umbral general para declarar de 1.400 a 1.040 UVT de ingresos brutos. Para pagar renta, el tramo de 9 % empieza sobre el excedente de 720 UVT de renta líquida gravable. Un sueldo de $5 millones puede activar ambos en el ejemplo de la calculadora. Tus deducciones y otros ingresos pueden cambiar ese resultado.`, pagina: 474, articulo: "Arts. 55 y 60" },
-    { tema: "Cerveza de 330 ml al 4 %", estado: "Por confirmar", tono: "pendiente",
-        detalle: "Los $160 salen de multiplicar los $40 escritos en cifras por cuatro grados de alcohol. El mismo artículo dice sesenta en letras y la discusión se reabrió durante la votación. La cifra se refiere al impuesto por unidad y el precio al consumidor dependería de cuánto se traslade.", pagina: 463, articulo: "Art. 43" },
-    { tema: "SOAT de moto de hasta 200 cc", estado: "Podría aumentar", tono: "cambio",
-        detalle: "El Decreto 2497 de 2022, del gobierno Petro, creó una tarifa diferencial cercana a la mitad del precio de referencia de ese momento. La ponencia elimina las tarifas diferenciales financiadas con recursos públicos para pólizas nuevas. La tarifa futura depende de la regulación aplicable.", pagina: 434, articulo: "Art. 20" },
-    { tema: "IVA de celulares", estado: "Cambio propuesto", tono: "cambio",
-        detalle: `La exclusión actual cubre equipos de hasta 22 UVT (${formatCOP(TOPE_CELULAR)} en 2026). La ponencia derogaría esa exclusión y la tarifa general sería 19 %.`, pagina: 577, articulo: "Art. 152" },
-    { tema: "IVA de computadores", estado: "Cambio propuesto", tono: "cambio",
-        detalle: `La exclusión actual de portátiles y computadores de escritorio cubre valores de hasta 50 UVT (${formatCOP(TOPE_COMPUTADOR)} en 2026). La ponencia llevaría estas compras a la tarifa general de 19 %.`, pagina: 577, articulo: "Art. 152" },
-    { tema: "Diésel y precio del mercado", estado: "Efecto indirecto", tono: "pendiente",
-        detalle: "La transición hacia el precio internacional del ACPM empezaría como máximo el primer día del tercer mes calendario siguiente a la entrada en vigor. El mes y el ajuste dependen de cuándo rija la ley y de los precios de referencia. La ponencia no fija cuánto cambiaría tu mercado.", pagina: 437, articulo: "Art. 21" },
-    { tema: "Beneficio para megaproyectos", estado: "Alivio condicionado", tono: "alivio",
-        detalle: "En el RUGE los mínimos habituales van de 2,58 a 8,14 millones de UVT según el sector (unos $135.125 a $426.324 millones en 2026). Para certificados de adhesión de 2027 se reduce a la mitad el mínimo de cada sector, desde unos $67.562 millones. Para proyectos calificados, la renta sería 20 % si arrancan en 2027 o 2028 y 26 % desde 2029. La estabilidad duraría 16 años y ciertos dividendos a no residentes tributarían al 8 %.", pagina: 506, articulo: "Arts. 918 y 920 propuestos del E.T." },
-    { tema: "Salud si eres independiente", estado: "Depende de tu base", tono: "cambio",
-        detalle: `Hoy la tarifa es 12,5 %. La ponencia la mantendría hasta 2 salarios mínimos de base de cotización, pasaría a 13 % por encima de ese umbral y llegaría a 15,5 % al superar 20 mínimos de base. El tramo se determina con el IBC de la planilla, que suele calcularse sobre el 40 % del ingreso pertinente.`, pagina: 453, articulo: "Art. 27" },
+    { tema: "Impuesto al patrimonio", estado: "Derogatoria", tono: "alivio",
+        detalle: "El Congreso aprobó derogarlo sin cancelar obligaciones causadas antes del 1 de enero de 2027.", pagina: 400, articulo: "Art. 166" },
+    { tema: "Salud si tienes empleo", estado: "Depende de tu IBC", tono: "cambio",
+        detalle: `Se mantiene el 4 % hasta 3 mínimos (${formatCOP(MINIMO * 3)} con el mínimo anunciado). Por encima sube por tramos hasta el 6,5 % del IBC.`, pagina: 218, articulo: "Art. 25" },
+    { tema: "Renta y obligación de declarar", estado: "Son dos cuentas", tono: "cambio",
+        detalle: "El 9 % empieza sobre el excedente de 720 UVT de renta líquida gravable. Para declarar, entre los criterios están los ingresos brutos desde 1.040 UVT o una renta líquida gravable de más de 720 UVT. El año gravable 2026 no cambia.", pagina: 245, articulo: "Arts. 48 y 54" },
+    { tema: "Cerveza de 330 ml al 4 %", estado: "$160 de componente fijo", tono: "cambio",
+        detalle: "El conciliado fija $40 por cada grado en 330 ml desde mayo de 2027. Los $160 son el componente específico, no un aumento garantizado del precio al público.", pagina: 228, articulo: "Art. 33" },
+    { tema: "IVA de celulares y computadores", estado: "Fin de las exclusiones", tono: "cambio",
+        detalle: "El conciliado elimina desde enero de 2027 las exclusiones para celulares y tabletas hasta 22 UVT y computadores personales hasta 50 UVT.", pagina: 400, articulo: "Art. 166" },
+    { tema: "Salud si eres independiente", estado: "Depende de tu IBC", tono: "cambio",
+        detalle: "El 12,5 % se mantiene hasta 3 salarios mínimos de IBC; luego sería 13 %, 13,5 % o 14 %. El tramo se determina con la base de cotización, no con todo lo facturado.", pagina: 218, articulo: "Art. 25" },
+    { tema: "Giro de aportes de contratistas", estado: "Desde abril de 2027", tono: "cambio",
+        detalle: "Los contratantes comprendidos en el artículo descontarían los aportes a cargo del contratista de sus honorarios y los girarían por PILA. Es un cambio en quién retiene y gira, no una nueva tarifa.", pagina: 396, articulo: "Art. 161" },
+    { tema: "Costo de contratar", estado: "Tarifas sobre el exceso", tono: "cambio",
+        detalle: "Para empleadores que califiquen, la exoneración cubriría hasta tres salarios mínimos. Las tarifas de salud (15 %), ICBF (5 %) y SENA (3 %) aplican al exceso de la base de cada aporte, con sus propios topes.", pagina: 215, articulo: "Arts. 23 y 25" },
 ] as const;

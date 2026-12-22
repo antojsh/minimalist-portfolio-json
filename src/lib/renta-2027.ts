@@ -8,7 +8,7 @@ import { DECLARATION_YEAR, TAXABLE_YEAR, deadlines } from "@/lib/renta";
 import { NEXT_UVT, NEXT_UVT_ESTIMATE, getUvt, isNextUvtKnown } from "@/lib/uvt";
 
 export const RENTA_2027_PUBLISHED = "2026-11-09";
-export const RENTA_2027_REVIEW = "2026-11-09";
+export const RENTA_2027_REVIEW = "2026-12-22";
 
 export const UVT_TAXABLE = getUvt(TAXABLE_YEAR);
 

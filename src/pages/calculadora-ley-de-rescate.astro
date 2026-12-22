@@ -6,49 +6,49 @@ import RescateEscenario from "@/components/tool/RescateEscenario.astro";
 import RescateIngreso from "@/components/tool/RescateIngreso.astro";
 import "@/styles/tools.css";
 import "@/styles/impacto-rescate.css";
-import { CAMARA, IMPACTO_RESCATE_PATH, IMPACTO_RESCATE_REVIEW, MINIMO, PONENCIA, SENADO,
-    TOPE_DECLARAR_PONENCIA, TOPE_DECLARAR_VIGENTE, UMBRAL_SOBRETASA_UVT, UVT_2027_PROPUESTA, contrastes } from "@/lib/impacto-rescate";
-import { UVT_2026 } from "@/lib/ley-rescate";
+import { CAMARA_APROBACION, CONCILIADO, IMPACTO_RESCATE_PATH, IMPACTO_RESCATE_REVIEW, MINIMO, SENADO_APROBACION,
+    TOPE_DECLARAR_CONCILIADO, TOPE_DECLARAR_VIGENTE, UMBRAL_SOBRETASA_UVT, UVT_2027_PROPUESTA, contrastes } from "@/lib/impacto-rescate";
+import { RESCATE_STATUS } from "@/lib/ley-rescate";
 import { gruposRescate } from "@/lib/escenarios-rescate";
 import { formatCOP } from "@/lib/uvt";
 import { longDate, toolJsonLd } from "@/lib/seo";
 
 const title = "Calculadora de la Ley de Rescate Económico de Colombia";
-const description = "Simula el impacto de la Ley de Rescate Económico de Colombia en salud, renta, subsidio familiar, compras, bebidas, SOAT, combustibles, patrimonio e impuestos empresariales.";
+const description = "Simula el impacto del texto de la Ley de Rescate Económico aprobado por el Congreso de Colombia en salud, renta, compras, bebidas, carbono, patrimonio e impuestos empresariales. Pendiente de sanción.";
 const image = "/og/ley-de-rescate-economico.png";
 const sources = [
-    { href: CAMARA, label: "Expediente de la Cámara" },
-    { href: SENADO, label: "Votación en el Senado" },
-    { href: PONENCIA, label: "Ponencia del 2 de diciembre" },
+    { href: CONCILIADO, label: "Texto conciliado aprobado por el Congreso" },
+    { href: CAMARA_APROBACION, label: "Aprobación en Cámara" },
+    { href: SENADO_APROBACION, label: "Aprobación en Senado" },
     { href: "https://normograma.dian.gov.co/dian/compilacion/docs/resolucion_dian_0238_2025.htm", label: "UVT 2026 (DIAN)" },
     { href: UVT_2027_PROPUESTA.fuente, label: "Proyecto de UVT 2027 (DIAN)" },
-    { href: "https://dapre.presidencia.gov.co/normativa/normativa/DECRETO%20No.%200159%20DEL%2019%20DE%20FEBRERO%20DE%202026.pdf", label: "Salario mínimo 2026" },
+    { href: "https://www.presidencia.gov.co/prensa/Paginas/Salario-minimo-para-2027-aumenta-10-1-revela-presidente-Abelardo-De-La-Espriella-20261215.aspx", label: "Salario mínimo 2027 anunciado por Presidencia" },
     { href: "https://www.ugpp.gov.co/seguridad-social-trabajadores-independientes/", label: "Aportes del independiente (UGPP)" },
     { href: "https://normograma.dian.gov.co/dian/compilacion/docs/oficio_dian_3474_2019.htm", label: "Exclusión de IVA para equipos (DIAN)" },
-    { href: "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=200084", label: "SOAT diferencial (Decreto 2497 de 2022)" },
-    { href: "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=6778", label: "Subsidio familiar vigente (Ley 789 de 2002)" },
     { href: "https://normograma.dian.gov.co/dian/compilacion/docs/resolucion_dian_0247_2025.htm", label: "Bebidas azucaradas 2026 (DIAN)" },
     { href: "https://normograma.dian.gov.co/dian/compilacion/docs/oficio_dian_21231_2023.htm", label: "Compras internacionales y exclusiones (DIAN)" },
     { href: "https://normograma.dian.gov.co/dian/compilacion/docs/ley_2277_2022.htm", label: "Régimen de patrimonio, arts. 35–39 (Ley 2277 de 2022)" },
 ];
 const faqs = [
-    { question: "¿Ya me pueden cobrar estos cambios?", answer: "El proyecto pasó el primer debate el 4 de diciembre de 2026. A este corte faltan las plenarias y la sanción presidencial. La simulación usa la ponencia mayoritaria del 2 de diciembre, a la espera del texto consolidado de la votación." },
-    { question: "¿Para quién subiría la renta al 40 %?", answer: `Para las sociedades a tarifa general cuya renta líquida gravable alcance 38.000 UVT de 2027 a 2030. El umbral equivale a ${formatCOP(UMBRAL_SOBRETASA_UVT * UVT_2027_PROPUESTA.valor)} con la UVT que propone la DIAN para 2027. El impuesto final puede variar por los descuentos de ICA y 4x1000 previstos en el artículo 74 de la ponencia, si la empresa cumple sus condiciones.` },
-    { question: "¿Cómo se calcula el impacto?", answer: `En renta laboral se asumen doce sueldos iguales como único ingreso, aportes obligatorios y la exención laboral del 25 % con su tope. Prima, otros pagos, deducciones y retenciones podrían cambiar la liquidación real. Se usan el salario mínimo de 2026 (${formatCOP(MINIMO)}) y la UVT de 2026 (${formatCOP(UVT_2026)}) como referencia general. Renta empresarial, patrimonio y RUGE también permiten usar la UVT propuesta para 2027 (${formatCOP(UVT_2027_PROPUESTA.valor)}).` },
-    { question: "¿Qué significa superar el tope para declarar?", answer: `La referencia de ingresos brutos pasa de ${formatCOP(TOPE_DECLARAR_VIGENTE)} a ${formatCOP(TOPE_DECLARAR_PONENCIA)} al año en pesos de 2026. La ponencia añade un criterio de más de 720 UVT de renta líquida gravable. Patrimonio bruto, consumos, consignaciones y responsabilidad de IVA también pueden generar la obligación de declarar.` },
+    { question: "¿Ya me pueden cobrar estos cambios?", answer: `No tomes estos resultados como cobros vigentes. ${RESCATE_STATUS.detail} Además, el texto tiene fechas de aplicación distintas según la medida.` },
+    { question: "¿Para quién subiría la renta al 40 %?", answer: `Para sociedades a tarifa general con renta líquida gravable de al menos 38.000 UVT en 2027 y 2028. Con la UVT propuesta para 2027, el umbral sería ${formatCOP(UMBRAL_SOBRETASA_UVT * UVT_2027_PROPUESTA.valor)}. En 2029 y 2030 la sobretasa puede bajar según el crecimiento del PIB y no se acumula con las sobretasas sectoriales.` },
+    { question: "¿Cómo se calcula el impacto?", answer: `Para comparar salud y renta se usa el mismo año de referencia en ambos lados: salario mínimo anunciado para 2027 (${formatCOP(MINIMO)}) y UVT propuesta para ese año (${formatCOP(UVT_2027_PROPUESTA.valor)}). Renta supone doce sueldos iguales como único ingreso, aportes obligatorios, exención del 25 % y deducción adicional por dependientes. No estima prima, otros pagos, otros beneficios ni saldo después de retenciones. Las tarjetas de los demás temas indican sus propias referencias.` },
+    { question: "¿Qué significa superar el tope para declarar?", answer: `La comparación de ingresos brutos va de 1.400 UVT (${formatCOP(TOPE_DECLARAR_VIGENTE)}) a 1.040 UVT (${formatCOP(TOPE_DECLARAR_CONCILIADO)}) con la UVT propuesta para 2027. El conciliado añade el criterio de más de 720 UVT de renta líquida gravable. Patrimonio bruto, consumos, consignaciones y responsabilidad de IVA también pueden obligar a declarar. Esto no cambia la declaración que presentas en 2027 por el año gravable 2026.` },
 ];
 const jsonLd = toolJsonLd({ site: Astro.site!.href, path: IMPACTO_RESCATE_PATH, title, description, name: title,
     crumb: "Ley de Rescate", review: IMPACTO_RESCATE_REVIEW, image, faqs });
 const otrosCambios = [
-    { titulo: "Canasta familiar, prepagada e internet", estado: "Retirado de la ponencia", tono: "alivio",
+    { titulo: "Canasta familiar, prepagada e internet", estado: "No quedó en el conciliado", tono: "alivio",
         detalle: "El acuerdo dejó por fuera la ampliación del IVA a la canasta familiar, insumos agropecuarios, medicina prepagada e internet de estratos 1 a 3.",
         href: "https://www.senado.gov.co/index.php/el-senado/noticias/7789-avanza-acuerdo-sobre-proyecto-tributario-a-instancias-del-congreso" },
     { titulo: "Piloto de IVA cero", estado: "Por reglamentar", tono: "pendiente",
-        detalle: `La ponencia plantea un piloto en municipios por seleccionar, para hogares focalizados y compras a comercios participantes. El tope mensual sería 3 UVT de IVA por persona (${formatCOP(UVT_2026 * 3)} de referencia).`, href: `${PONENCIA}#page=466` },
+        detalle: "El texto prevé un piloto para una muestra de personas focalizadas y compras a comercios participantes, con un máximo de 3 UVT de IVA por persona al mes. No es una devolución general.", href: `${CONCILIADO}#page=231` },
     { titulo: "Salud veterinaria y cursos de conducción", estado: "Exclusiones propuestas", tono: "alivio",
-        detalle: "La ponencia incluye los cursos de centros de enseñanza automovilística y determinados servicios veterinarios esenciales para perros y gatos entre las exclusiones de IVA.", href: `${PONENCIA}#page=471` },
+        detalle: "El conciliado incluye los cursos de centros de enseñanza automovilística y determinados servicios veterinarios esenciales para perros y gatos entre las exclusiones de IVA.", href: `${CONCILIADO}#page=241` },
     { titulo: "Austeridad y entidades del Estado", estado: "Cambios institucionales", tono: "pendiente",
-        detalle: "El proyecto plantea límites al gasto y facultades para reorganizar entidades. Su efecto depende de las decisiones y normas que se adopten después.", href: SENADO },
+        detalle: "El conciliado incluye límites al gasto y facultades para reorganizar entidades, con una comisión de seguimiento. Su efecto depende de decisiones posteriores.", href: `${CONCILIADO}#page=185` },
+    { titulo: "SOAT, ACPM, boletas y subsidio familiar", estado: "No quedaron esas medidas", tono: "alivio",
+        detalle: "El texto conciliado no elimina el SOAT diferencial, no ordena llevar el ACPM al precio internacional, no incluye un IVA general a boletas por encima de 4 UVT ni recorta los topes de la cuota monetaria. Sí cambia el impuesto al carbono.", href: CONCILIADO },
 ] as const;
 ---
 
@@ -63,10 +63,10 @@ const otrosCambios = [
                 <p class="rescate-lead">Elige un tema y cambia los valores de ejemplo por los de tu caso.</p>
             </div>
             <aside class="rescate-context" aria-label="Estado del proyecto">
-                <p class="rescate-status"><span aria-hidden="true"></span> Primer debate aprobado</p>
+                <p class="rescate-status"><span aria-hidden="true"></span> {RESCATE_STATUS.label} · pendiente de sanción</p>
                 <time datetime={IMPACTO_RESCATE_REVIEW}>{longDate(IMPACTO_RESCATE_REVIEW)}</time>
-                <p>Usamos la ponencia del 2 de diciembre. Aún faltan las plenarias, la sanción y el texto consolidado de la votación.</p>
-                <a href={CAMARA}>Consultar el trámite en la Cámara ↗</a>
+                <p>{RESCATE_STATUS.detail} Los resultados simulan ese texto; no son liquidaciones vigentes.</p>
+                <a href={CONCILIADO}>Consultar el texto conciliado ↗</a>
             </aside>
         </header>
 
@@ -87,14 +87,14 @@ const otrosCambios = [
                 {grupo.id === "ingresos" && (
                     <RescateIngreso />
                 )}
-                <div class="rescate-grid">
+                {grupo.escenarios.length > 0 && <div class="rescate-grid">
                     {grupo.escenarios.map((escenario) => <RescateEscenario {escenario} />)}
-                </div>
+                </div>}
             </section>
         ))}
 
         <section class="rescate-group" aria-labelledby="otros-cambios-titulo">
-            <header class="rescate-group-header"><h2 id="otros-cambios-titulo">Otros cambios de la ponencia</h2></header>
+            <header class="rescate-group-header"><h2 id="otros-cambios-titulo">Otras medidas y qué quedó fuera</h2></header>
             <div class="rescate-other-grid">
                 {otrosCambios.map(({ titulo, detalle, href, estado, tono }) => (
                     <article><span class:list={["rescate-tag", tono]}>{estado}</span><h3>{titulo}</h3><p>{detalle}</p><a href={href}>Ver fuente ↗</a></article>
@@ -103,13 +103,13 @@ const otrosCambios = [
         </section>
 
         <section class="rescate-claims" id="verificacion" aria-labelledby="rescate-claims-title">
-            <h2 id="rescate-claims-title">Las 10 afirmaciones, verificadas</h2>
-            <p>Abre cada punto para ver qué dice la ponencia y dónde consultarlo.</p>
+            <h2 id="rescate-claims-title">Qué dice el texto conciliado</h2>
+            <p>Abre cada punto para consultar la medida en el documento aprobado por el Congreso.</p>
             <div class="rescate-claims-list">
                 {contrastes.map(({ tema, estado, tono, detalle, pagina, articulo }) => (
                     <details class="rescate-claim">
                         <summary><span>{tema}</span><span class:list={["rescate-tag", tono]}>{estado}</span></summary>
-                        <p>{detalle} <a href={`${PONENCIA}#page=${pagina}`}>{articulo} · ponencia</a></p>
+                        <p>{detalle} <a href={`${CONCILIADO}#page=${pagina}`}>{articulo} · texto conciliado</a></p>
                     </details>
                 ))}
             </div>
@@ -122,6 +122,6 @@ const otrosCambios = [
         </section>
 
         <Colophon {sources} related={[{ href: "/declarar-renta", label: "Declaración de renta vigente" },
-            { href: "/blog/ley-de-rescate-economico", label: "Proyecto original de octubre" }]} />
+            { href: "/blog/ley-de-rescate-economico", label: "Qué se aprobó y cómo cambió el proyecto" }]} />
     </main>
 </Layout>

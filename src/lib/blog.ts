@@ -28,9 +28,9 @@ const PAGE_POSTS: PostSummary[] = [
     },
     {
         slug: "ley-de-rescate-economico",
-        title: "Ley de Rescate Económico: el proyecto original de octubre de 2026",
+        title: "Ley de Rescate Económico: conciliado de diciembre y proyecto original",
         description:
-            "Qué planteaba el proyecto original en IVA, renta, salud y gasto público. Incluye calculadoras históricas y un enlace a la ponencia de diciembre.",
+            "Qué aprobó el Congreso en el conciliado de diciembre, qué se retiró y cómo se compara con el proyecto original.",
         date: new Date("2026-11-06"),
         updated: RESCATE_REVIEW,
         tags: ["Economía", "Impuestos", "Colombia"],

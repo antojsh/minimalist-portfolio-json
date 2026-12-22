@@ -27,7 +27,7 @@ import {
 } from "@/lib/ley-rescate";
 import { formatCOP, formatNumber } from "@/lib/uvt";
 import { articleJsonLd, longDate } from "@/lib/seo";
-import { IMPACTO_RESCATE_PATH, PONENCIA, SENADO } from "@/lib/impacto-rescate";
+import { IMPACTO_RESCATE_PATH, CAMARA_APROBACION, CONCILIADO, SENADO_APROBACION } from "@/lib/impacto-rescate";
 
 const pct = (value: number) => `${(value * 100).toLocaleString("es-CO", { maximumFractionDigits: 1 })} %`;
 const num = (value: number, digits = 1) => value.toLocaleString("es-CO", { maximumFractionDigits: digits });
@@ -62,19 +62,19 @@ const faqs = [
         answer: RESCATE_STATUS.detail,
     },
     {
-        question: "¿Cuándo empezaría a aplicar?",
+        question: "¿Cuándo aplicaba el proyecto de octubre?",
         answer: "Por partes. Los cambios en salud y parafiscales arrancarían el 1 de enero de 2027. El IVA de licores, compras internacionales de menos de US$200 y apuestas en línea, apenas entre en vigencia. El IVA de la canasta (frutas, verduras, café, azúcar, aceite) desde el 1 de enero de 2028. La nueva tabla de renta aplicaría al año gravable 2027, que se declara en 2028.",
     },
     {
-        question: "¿Sube el IVA del arroz, la carne, los huevos o la leche?",
-        answer: "No. Según el proyecto, carne, pollo, pescado, leche, huevos, arroz, papa, yuca, pan, arepa y panela siguen sin IVA, igual que el agua, el gas y la luz. Lo que sube a 19 % desde 2028 son las frutas, verduras y hortalizas, y los productos que hoy pagan 5 %, como café, azúcar, aceite, pastas y chocolate.",
+        question: "¿Qué proponía octubre para el IVA de la canasta?",
+        answer: "Según el proyecto, carne, pollo, pescado, leche, huevos, arroz, papa, yuca, pan, arepa y panela siguen sin IVA, igual que el agua, el gas y la luz. Lo que sube a 19 % desde 2028 son las frutas, verduras y hortalizas, y los productos que hoy pagan 5 %, como café, azúcar, aceite, pastas y chocolate.",
     },
     {
-        question: "¿Desde qué sueldo pagaría impuesto de renta?",
+        question: "¿Desde qué sueldo se pagaría renta según el cálculo de octubre?",
         answer: `Con la tabla actual, un empleado sin otros ingresos ni deducciones empieza a pagar renta con un sueldo de unos ${formatCOP(firstNow)} al mes. Con la tabla del proyecto, desde unos ${formatCOP(firstNew)}, porque aparece un tramo nuevo del 9 % que arranca en 720 UVT de renta líquida al año. Las cuentas van en pesos de 2026.`,
     },
     {
-        question: "¿Cuánto más me descontarían de salud?",
+        question: "¿Qué proponía octubre para salud?",
         answer: "Quien gana hasta 2 salarios mínimos sigue pagando 4 %. De ahí en adelante el aporte sube por escalones: 5,5 % entre 2 y 4 mínimos, 6 % entre 4 y 5, 6,5 % entre 5 y 10, y así hasta 8 % para quien gana entre 20 y 25 mínimos. Los independientes pasarían de 12,5 % a entre 13 % y 15,5 %. Arrancaría el 1 de enero de 2027.",
     },
     {
@@ -86,16 +86,16 @@ const faqs = [
         answer: "Depende de quién haga la cuenta. El Gobierno dice que siete de cada diez pesos del ajuste salen del gasto. Análisis como el de La Silla Vacía o Citi encuentran que los recortes directos son entre una quinta y una cuarta parte, porque el Gobierno cuenta como menor gasto el quitar beneficios tributarios. Las dos cosas pueden ser ciertas según qué se llame gasto.",
     },
     {
-        question: "¿Qué pasa si el Congreso no la aprueba?",
+        question: "¿Qué se proyectaba si el Congreso no aprobaba el proyecto?",
         answer: `El presupuesto de 2027 quedaría desfinanciado. El Gobierno proyecta un déficit de ${num(FISCAL.deficit2027)} % del PIB sin la ley, y tendría que recortar más gasto, endeudarse más caro o volver a intentarlo en 2027. Para el mercado sería una mala señal: más riesgo de rebaja en la calificación, tasas de interés más altas y presión sobre el dólar.`,
     },
 ];
 
 const site = Astro.site?.href ?? "/";
 const path = "/blog/ley-de-rescate-economico";
-const title = "Ley de Rescate Económico: el proyecto original de octubre de 2026";
+const title = "Ley de Rescate Económico: conciliado de diciembre y proyecto original";
 const description =
-    "Análisis del proyecto original de Ley de Rescate radicado el 29 de octubre de 2026. Incluye calculadoras históricas y un enlace a la ponencia de diciembre.";
+    "Medidas aprobadas en el conciliado de diciembre, pendientes de sanción, y comparación con el proyecto original de octubre.";
 const ogPath = "/og/ley-de-rescate-economico.png";
 const jsonLd = articleJsonLd({
     site,
@@ -148,9 +148,8 @@ const funding = [
             <p class="kicker">Economía explicada fácil</p>
             <h1>La Ley de Rescate, <span>explicada fácil</span></h1>
             <p class="lead">
-                El gobierno de Abelardo de la Espriella le pidió al Congreso <strong>una reforma para tapar el hueco de las cuentas del Estado</strong>:
-                sube impuestos, recorta gasto y cambia lo que pagas de salud. Aquí te explico, sin enredos, qué propone, a quién le toca
-                pagar y qué podría pasar con la economía. Con calculadoras para que veas tu caso.
+                El Congreso aprobó el conciliado de la reforma el 21 de diciembre: <a href={CAMARA_APROBACION}>111–42 en Cámara</a> y <a href={SENADO_APROBACION}>55–36 en Senado</a>.
+                Al 22 de diciembre está pendiente de sanción y publicación. Aquí distinguimos lo aprobado del proyecto original.
             </p>
             <p class="updated">
                 Por <a href="/">Antonio Sierra</a> · <time datetime={RESCATE_PUBLISHED}>{longDate(RESCATE_PUBLISHED)}</time> · Lectura de 20 minutos
@@ -158,17 +157,28 @@ const funding = [
             <div class:list={["status", { law: RESCATE_STATUS.isLaw }]}>
                 <span class="status-dot" aria-hidden="true"></span>
                 <div>
-                    <p><strong>Versión del 29 de octubre.</strong> Este artículo y sus calculadoras describen el proyecto original.</p>
-                    <p>{RESCATE_STATUS.detail} <a href={IMPACTO_RESCATE_PATH}>Simula tu caso con la ponencia de diciembre</a>.</p>
-                    <p>La ponencia de diciembre retiró la rebaja general de renta empresarial y propone llegar al 40&nbsp;% en el régimen general desde 38.000 UVT de renta líquida gravable. <a href={`${PONENCIA}#page=489`}>Artículo 75 de la ponencia</a>.</p>
+                    <p><strong>Estado al 22 de diciembre.</strong> {RESCATE_STATUS.detail}</p>
+                    <p><a href={IMPACTO_RESCATE_PATH}>Simula tu caso con el conciliado</a> · <a href={CONCILIADO}>Texto conciliado</a></p>
                 </div>
             </div>
         </header>
 
+        <section aria-label="Resumen del conciliado">
+            <header class="head"><h2>Qué aprobó el Congreso</h2></header>
+            <p><strong>Aprobado:</strong> tramo del 9 % sobre el excedente de 720 UVT de renta líquida gravable; deducción adicional de 40 UVT por dependiente hasta cuatro;
+                salud del 4 % hasta tres mínimos; piloto IVA Cero; IVA a equipos y envíos; INCAT desde julio;
+                derogatoria de patrimonio sin afectar deudas previas; sobretasa desde 38.000 UVT en 2027 y 2028,
+                con ajuste posterior por PIB.</p>
+            <p><strong>Quedó fuera:</strong> la ampliación del IVA a la canasta y a boletas de más de 4 UVT, el desmonte del subsidio al ACPM,
+                la eliminación del SOAT diferencial y la reducción de los topes de la cuota monetaria.</p>
+            <p>El texto también prevé, desde abril de 2027, que los contratantes a los que aplica retengan los aportes de sus contratistas de servicios y los giren por PILA. <a href={`${CONCILIADO}#page=396`}>Artículo 161</a>.</p>
+            <p>Lo que sigue describe únicamente el radicado histórico del 29 de octubre; sus cálculos no representan el conciliado.</p>
+        </section>
+
         <section id="resumen" aria-labelledby="resumen-titulo">
             <header class="head">
                 <h2 id="resumen-titulo">Si solo tienes un minuto</h2>
-                <p>Principales medidas del texto original radicado el 29 de octubre de 2026.</p>
+                <p>Archivo histórico: medidas del texto original radicado el 29 de octubre de 2026.</p>
             </header>
             <ul class="facts">
                 <li>
@@ -411,7 +421,7 @@ const funding = [
             <div class="workbench" data-calc="iva">
                 <form class="form" data-form>
                     <div class="calc-head">
-                        <h3>Calcula tu mercado con la reforma</h3>
+                        <h3>Calculadora histórica del mercado: octubre</h3>
                         <p class="hint">Escribe cuánto gastas hoy al mes en cada grupo. Ponle $0 a lo que no compras.</p>
                     </div>
                     <div class="grid-2">
@@ -464,7 +474,7 @@ const funding = [
                         <p class="ticket-head">Tu mercado del mes</p>
                         <dl class="ticket-lines">
                             <div><dt>Hoy pagas</dt><dd data-out="today">{formatCOP(ivaToday)}</dd></div>
-                            <div><dt>Con la reforma</dt><dd data-out="after">{formatCOP(Math.round(ivaAfter))}</dd></div>
+                            <div><dt>Con el proyecto de octubre</dt><dd data-out="after">{formatCOP(Math.round(ivaAfter))}</dd></div>
                             <div data-refund-row hidden><dt>EfectIVA te devolvería</dt><dd data-out="refund">$0</dd></div>
                         </dl>
                         <div class="ticket-big">
@@ -823,7 +833,7 @@ const funding = [
         <section id="empresas" aria-labelledby="empresas-titulo">
             <header class="head">
                 <h2 id="empresas-titulo">Empresas, grandes inversiones y deudas con la DIAN</h2>
-                <p>Estas eran las propuestas empresariales del radicado de octubre. <a href={`${IMPACTO_RESCATE_PATH}#sobretasa`}>Consulta la sobretasa que plantea la ponencia de diciembre</a>.</p>
+                <p>Estas eran las propuestas empresariales del radicado de octubre. <a href={`${IMPACTO_RESCATE_PATH}#sobretasa`}>Consulta la sobretasa del conciliado</a>.</p>
             </header>
             <div class="rules six">
                 <article>
@@ -1022,7 +1032,7 @@ const funding = [
                         <tr><th scope="row">Clase media (2 a 10 mínimos)</th><td>La más golpeada: más salud, tramo de renta del 9&nbsp;%, menos exenciones y más IVA.</td></tr>
                         <tr><th scope="row">Ingresos altos</th><td>39&nbsp;% de renta desde 8.670&nbsp;UVT y hasta 8&nbsp;% de salud. El impuesto al patrimonio lo pagarían menos personas.</td></tr>
                         <tr><th scope="row">Independientes</th><td>Aporte a salud de hasta 15,5&nbsp;% y la misma tabla de renta.</td></tr>
-                        <tr><th scope="row">Empresas</th><td>El radicado de octubre proponía bajar la tarifa general. <a href={`${IMPACTO_RESCATE_PATH}#sobretasa`}>La ponencia de diciembre propone una sobretasa</a>.</td></tr>
+                        <tr><th scope="row">Empresas</th><td>El radicado de octubre proponía bajar la tarifa general. <a href={`${IMPACTO_RESCATE_PATH}#sobretasa`}>El conciliado aprobado contempla una sobretasa</a>.</td></tr>
                         <tr><th scope="row">Grandes inversionistas</th><td>Los más favorecidos: renta de 20&nbsp;% a 26&nbsp;% y reglas fijas por 16 años.</td></tr>
                         <tr><th scope="row">Bancos</th><td>Pagan algo menos que hoy, pero siguen con sobretasa hasta 2030.</td></tr>
                         <tr><th scope="row">Funcionarios y contratistas</th><td>Menos contratos de prestación de servicios y posibles fusiones de entidades.</td></tr>
@@ -1044,7 +1054,7 @@ const funding = [
         <section id="tramite" aria-labelledby="tramite-titulo">
             <header class="head">
                 <h2 id="tramite-titulo">Así va el trámite</h2>
-                <p>El trámite en comisiones conjuntas concluyó el 4 de diciembre. <a href={SENADO}>Informe del Senado</a>.</p>
+                <p>El trámite en comisiones conjuntas concluyó el 4 de diciembre. <a href="https://www.senado.gov.co/index.php/el-senado/noticias/7806-ley-de-rescate-economico-pasa-a-plenarias-de-senado-y-camara">Informe del Senado sobre el primer debate</a>.</p>
             </header>
             <ol class="timeline">
                 <li class="done"><time>7 ago 2026</time><p>De la Espriella se posesiona y anuncia una reforma para simplificar los impuestos.</p></li>
@@ -1077,7 +1087,7 @@ const funding = [
             </dl>
         </section>
 
-        <Faq faqs={faqs} subject="Ley de Rescate Económico" note="Es una explicación informativa de un proyecto que todavía puede cambiar en el Congreso. No reemplaza la asesoría de un contador." />
+        <Faq faqs={faqs} subject="Ley de Rescate Económico" note="Los cálculos de octubre son históricos. El conciliado está pendiente de sanción y publicación. No reemplaza la asesoría de un contador." />
 
         <Colophon
             sources={[

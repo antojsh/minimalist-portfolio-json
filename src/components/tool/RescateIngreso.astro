@@ -2,10 +2,10 @@
 import { calcularRentaLaboral, calcularSalud } from "@/lib/impacto-rescate";
 import { formatCOP, formatNumber } from "@/lib/uvt";
 
-const ejemplo = 5_000_000;
+const ejemplo = 6_000_000;
 const health = calcularSalud("empleado", ejemplo);
 const rent = calcularRentaLaboral(ejemplo);
-const margen = (rate: number) => `${Math.round(rate * 100)} %`;
+const margen = (rate: number) => `${(rate * 100).toLocaleString("es-CO", { maximumFractionDigits: 1 })} %`;
 ---
 
 <section class="rescate-calculator" id="herramienta" aria-label="Simulador de salud y renta laboral">
@@ -21,6 +21,12 @@ const margen = (rate: number) => `${Math.round(rate * 100)} %`;
             <input id="rescate-ingreso" class="rescate-amount" type="text" inputmode="numeric" value={formatNumber(ejemplo)} maxlength="20" autocomplete="off" aria-describedby="rescate-ingreso-ayuda rescate-error" />
             <small id="rescate-ingreso-ayuda">Ejemplo editable. Ingresa tu sueldo antes de descuentos.</small>
         </div>
+        <div id="rescate-dependientes-campo">
+            <label for="rescate-dependientes">Dependientes para la deducción anual</label>
+            <select id="rescate-dependientes" class="rescate-amount">
+                {[0, 1, 2, 3, 4].map((count) => <option value={count}>{count === 4 ? "4 o más" : count}</option>)}
+            </select>
+        </div>
         <p class="rescate-error" id="rescate-error" role="status" hidden></p>
         <a class="rescate-jump" href="#rescate-result-title">Ver resultado ↓</a>
     </form>
@@ -30,22 +36,22 @@ const margen = (rate: number) => `${Math.round(rate * 100)} %`;
         <div id="rescate-laboral">
             <div class="rescate-result-main">
                 <p>Aporte a salud al mes</p>
-                <strong id="rescate-salud-delta">+{formatCOP(health.diferencia)}</strong>
-                <span id="rescate-salud-base">Sobre un sueldo de {formatCOP(health.base)}</span>
+                <strong id="rescate-salud-delta">{health.diferencia > 0 ? "+" : ""}{formatCOP(health.diferencia)}</strong>
+                <span id="rescate-salud-base">Sobre una base de cotización de {formatCOP(health.base)}</span>
             </div>
             <dl class="rescate-comparison">
-                <div><dt>Hoy</dt><dd id="rescate-salud-hoy">{formatCOP(health.vigente)} · 4 %</dd></div>
-                <div><dt>Con la propuesta</dt><dd id="rescate-salud-propuesta">{formatCOP(health.ponencia)} · 4,5 %</dd></div>
+                <div><dt>Sin la reforma</dt><dd id="rescate-salud-hoy">{formatCOP(health.vigente)} · {margen(health.tarifaVigente)}</dd></div>
+                <div><dt>Con el conciliado</dt><dd id="rescate-salud-propuesta">{formatCOP(health.conciliado)} · {margen(health.tarifaConciliado)}</dd></div>
             </dl>
             <div class="rescate-result-row" id="rescate-renta">
                 <h4>Impuesto anual sobre tu salario</h4>
-                <p id="rescate-renta-valor">{formatCOP(rent.actual.tax)} hoy → {formatCOP(rent.propuesta.tax)} con la propuesta</p>
+                <p id="rescate-renta-valor">{formatCOP(rent.actual.tax)} sin reforma → {formatCOP(rent.propuesta.tax)} con el conciliado</p>
                 <small id="rescate-renta-tramo">Tarifa marginal en tu tramo: {margen(rent.actual.bracket.rate)} → {margen(rent.propuesta.bracket.rate)}.</small>
-                <small id="rescate-declarar">Con los datos de ejemplo, superarías el tope propuesto para declarar.</small>
+                <small id="rescate-declarar">Con los datos de ejemplo, superarías un tope del conciliado para el año gravable 2027.</small>
             </div>
         </div>
         <p id="rescate-empty" hidden>Ingresa un valor válido para comparar tus aportes.</p>
-        <p class="rescate-result-note">Escenario con salario mínimo y UVT de 2026. <a href="#preguntas">Ver supuestos</a></p>
+        <p class="rescate-result-note">Simulación con mínimo anunciado y UVT propuesta para 2027, no vigente. <a href="#preguntas">Ver supuestos</a></p>
         <p class="rescate-result-note"><a href="#sobretasa">Ver cuándo la renta empresarial llegaría al 40 %</a></p>
     </section>
 </section>
@@ -57,6 +63,7 @@ const margen = (rate: number) => `${Math.round(rate * 100)} %`;
     const form = document.querySelector<HTMLFormElement>("#rescate-form")!;
     const get = <T extends HTMLElement = HTMLElement>(id: string) => document.querySelector<T>(`#rescate-${id}`)!;
     const income = get<HTMLInputElement>("ingreso");
+    const dependents = get<HTMLSelectElement>("dependientes");
     const pct = (rate: number) => `${(rate * 100).toLocaleString("es-CO", { maximumFractionDigits: 1 })} %`;
     const show = (id: string, value: string) => {
         const node = get(id);
@@ -69,6 +76,8 @@ const margen = (rate: number) => `${Math.round(rate * 100)} %`;
         const value = readRescatePesos(income.value);
         const belowMinimum = profile === "empleado" && value !== null && value < MINIMO;
         const incomeReady = value !== null && !belowMinimum;
+        get("dependientes-campo").hidden = independent;
+        dependents.disabled = independent;
         show("ingreso-etiqueta", independent ? "Ingreso mensual después de costos (COP)" : "Sueldo bruto mensual (COP)");
         show("ingreso-ayuda", independent
             ? "Ingresa lo que recibes menos costos admitidos. Si tienes un contrato de servicios personales, usa el valor mensual sin IVA y sin restar costos."
@@ -89,15 +98,15 @@ const margen = (rate: number) => `${Math.round(rate * 100)} %`;
                 ? health.base ? `Sobre una base de cotización estimada de ${formatCOP(health.base)}` : "Ingreso por debajo de un mínimo en este escenario."
                 : `Sobre una base de cotización de ${formatCOP(health.base)}`);
             show("salud-hoy", health.base ? `${formatCOP(health.vigente)} · ${pct(health.tarifaVigente)}` : "$0");
-            show("salud-propuesta", health.base ? `${formatCOP(health.ponencia)} · ${pct(health.tarifaPonencia)}` : "$0");
+            show("salud-propuesta", health.base ? `${formatCOP(health.conciliado)} · ${pct(health.tarifaConciliado)}` : "$0");
             get("renta").hidden = independent;
             if (!independent) {
-                const { actual, propuesta, superaTopeVigente, superaTopePonencia } = calcularRentaLaboral(value);
-                show("renta-valor", `${formatCOP(actual.tax)} hoy → ${formatCOP(propuesta.tax)} con la propuesta`);
+                const { actual, propuesta, superaTopeVigente, superaTopeConciliado } = calcularRentaLaboral(value, Number(dependents.value));
+                show("renta-valor", `${formatCOP(actual.tax)} sin reforma → ${formatCOP(propuesta.tax)} con el conciliado`);
                 show("renta-tramo", `Tarifa marginal en tu tramo: ${pct(actual.bracket.rate)} → ${pct(propuesta.bracket.rate)}.`);
-                show("declarar", superaTopeVigente ? "Superas el tope vigente de ingresos para declarar."
-                    : superaTopePonencia ? "Con estos datos superarías un tope propuesto para declarar."
-                    : "Con estos datos quedas por debajo de los topes de ingresos evaluados. También existen otros criterios para declarar.");
+                show("declarar", superaTopeVigente ? "Superas el tope de ingresos brutos en los dos escenarios."
+                    : superaTopeConciliado ? "Con estos datos superarías un tope del conciliado para el año gravable 2027."
+                    : "Quedas por debajo de los topes de ingresos evaluados. Otros criterios también pueden obligarte a declarar.");
             }
         }
 
@@ -116,6 +125,7 @@ const margen = (rate: number) => `${Math.round(rate * 100)} %`;
     form.addEventListener("input", (event) => {
         if (event.target instanceof HTMLInputElement && event.target.type === "text") update();
     });
+    dependents.addEventListener("change", update);
     form.addEventListener("submit", (event) => event.preventDefault());
     income.addEventListener("blur", () => {
         const value = readRescatePesos(income.value);

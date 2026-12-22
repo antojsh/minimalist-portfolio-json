@@ -643,12 +643,12 @@ const jsonLd = {
 
 <style>
     main {
-        --red: #c42a1a;
-        --red-ink: #a32113;
-        --red-soft: #f9e0d9;
-        --sheet: #fffdf9;
-        --board: #15191e;
-        --flap: #22282f;
+        --red: var(--accent);
+        --red-ink: var(--accent-ink);
+        --red-soft: var(--accent-soft);
+        --sheet: var(--surface);
+        --board: var(--background);
+        --flap: var(--panel);
         --amber: #fcd116;
         --gutter: clamp(16px, 4vw, 40px);
 
@@ -720,8 +720,8 @@ const jsonLd = {
         width: 34px;
         height: 34px;
         border-radius: 10px;
-        background: var(--ink);
-        color: #fff;
+        background: var(--panel);
+        color: var(--text);
         font-family: var(--font-display);
         font-size: 0.8rem;
         font-weight: 800;
@@ -745,7 +745,7 @@ const jsonLd = {
     }
 
     .toc a:hover {
-        background: rgba(21, 25, 30, 0.06);
+        background: rgba(182, 163, 255, 0.10);
         color: var(--ink);
     }
 
@@ -834,7 +834,7 @@ const jsonLd = {
         height: clamp(42px, 10vw, 108px);
         border-radius: clamp(4px, 0.8vw, 8px);
         background: linear-gradient(var(--flap) 0 49.5%, #1a1f25 49.5% 50.5%, var(--flap) 50.5%);
-        color: #fff;
+        color: var(--text);
         font-family: var(--font-display);
         font-size: clamp(1.7rem, 0.6rem + 5.4vw, 4.8rem);
         font-variant-numeric: tabular-nums;
@@ -1059,7 +1059,7 @@ const jsonLd = {
         margin-top: -10px;
         border: 3px solid var(--ink);
         border-radius: 50%;
-        background: #fff;
+        background: var(--panel);
         appearance: none;
     }
 
@@ -1068,7 +1068,7 @@ const jsonLd = {
         height: 20px;
         border: 3px solid var(--ink);
         border-radius: 50%;
-        background: #fff;
+        background: var(--panel);
     }
 
     input[type="range"]:focus-visible {
@@ -1106,12 +1106,12 @@ const jsonLd = {
 
     .chip[aria-pressed="true"] {
         border-color: var(--ink);
-        background: var(--ink);
-        color: #fff;
+        background: var(--panel);
+        color: var(--text);
     }
 
     .chip[aria-pressed="true"] b {
-        color: #fff;
+        color: var(--text);
     }
 
     .sim-results {
@@ -1235,14 +1235,14 @@ const jsonLd = {
         width: 22px;
         height: 22px;
         border-radius: 50%;
-        background: #fff;
+        background: var(--panel);
         box-shadow: 0 1px 3px rgba(21, 25, 30, 0.25);
         transition: transform 200ms var(--ease-out);
         content: "";
     }
 
     .switch input:checked + .track {
-        background: var(--ink);
+        background: var(--accent);
     }
 
     .switch input:checked + .track::after {
@@ -1357,7 +1357,7 @@ const jsonLd = {
         align-items: baseline;
         gap: 4px 10px;
         margin-top: 6px;
-        color: #fff;
+        color: var(--text);
         font-family: var(--font-display);
         font-size: clamp(2.3rem, 1.8rem + 1.8vw, 3.2rem);
         font-variant-numeric: tabular-nums;
@@ -1398,7 +1398,7 @@ const jsonLd = {
     }
 
     .pago {
-        background: #fff;
+        background: var(--panel);
     }
 
     .seguridad {

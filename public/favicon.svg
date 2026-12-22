@@ -1,14 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#15191e" />
-  <text
-    x="27.5"
-    y="42"
-    fill="#ffffff"
-    font-family="'Segoe UI', system-ui, -apple-system, sans-serif"
-    font-size="27"
-    font-weight="800"
-    letter-spacing="-1.5"
-    text-anchor="middle"
-  >AS</text>
-  <circle cx="50.5" cy="40" r="3.5" fill="#e2583a" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 32" shape-rendering="crispEdges">
+  <path fill="#a892ff" d="M1 1h4v2h4v2h5V4h8v1h5V3h4V1h4v11h-2v4h2v5h-4v3h-4v3h-4v3H13v-3H9v-3H5v-3H1v-5h2v-4H1z"/>
+  <path fill="#6358af" d="M1 16h34v5h-4v3h-4v3h-4v3H13v-3H9v-3H5v-3H1z"/>
+  <path fill="#17152c" d="M3 4h2v2h4v3h3V7h12v2h3V6h4V4h2v6h-2v4h-2v2h2v3h-4v4h-4v2h-2v3h-6v-3h-2v-2H9v-4H5v-3h2v-2H5v-4H3z"/>
+  <path fill="#504690" d="M12 7h4v3h-4zm8 0h4v3h-4zm-9 12h4v2h6v-2h4v3h-4v2h-6v-2h-4z"/>
+  <path fill="#ff6a3d" d="M6 11h5v2h4v2h1v2h-6v-2H8v-2H6zm24 0h-5v2h-4v2h-1v2h6v-2h2v-2h2z"/>
+  <path fill="#ffe197" d="M10 14h3v1h2v1h-4v-1h-1zm16 0h-3v1h-2v1h4v-1h1z"/>
+  <path fill="#e3ddff" d="M15 18h6v2h-2v1h-2v-1h-2zm-4 4h3v4h-2v-2h-1zm14 0h-3v4h2v-2h1z"/>
 </svg>

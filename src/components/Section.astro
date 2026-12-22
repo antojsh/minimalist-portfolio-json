@@ -6,12 +6,33 @@ interface Props {
 }
 
 const { title, id, class: className } = Astro.props
+const icons: Record<string, string> = {
+  "proyectos-personales": "M1 3h14v11H1zM3 7v5h10V7zM3 4v1h2V4zm4 0v1h2V4z",
+  experiencia: "M1 10h3v5H1zm5-4h3v9H6zm5-4h3v13h-3z",
+  proyectos: "M5 2h6v3h4v9H1V5h4zm2 2v1h2V4zM3 8v1h4v2h2V9h4V8z",
+  "sobre-mi": "M6 1h4v1h2v6h-2v1H6V8H4V2h2zM5 10h6v1h3v2h1v2H1v-2h1v-2h3z",
+  herramientas:
+    "M3 5h3v2H4v2h2v2H3V9H1V7h2zm10 0h-3v2h2v2h-2v2h3V9h2V7h-2zM8 2h2v4H9v5H8v3H6v-4h1V5h1z",
+}
 ---
 
-<section id={id} class:list={["reveal", className]}>
+<section id={id} class={className}>
   {
     title && (
       <header>
+        {id && icons[id] && (
+          <svg
+            aria-hidden="true"
+            class="no-print"
+            viewBox="0 0 16 16"
+            width="36"
+            height="36"
+            fill="currentColor"
+            shape-rendering="crispEdges"
+          >
+            <path fill-rule="evenodd" d={icons[id]} />
+          </svg>
+        )}
         <h2>{title}</h2>
       </header>
     )
@@ -19,34 +40,48 @@ const { title, id, class: className } = Astro.props
   <slot />
 </section>
 
-<script>
-  // se ejecuta en el cliente <----
-</script>
-
 <style>
   section {
-    margin-bottom: clamp(5rem, 11vw, 8.5rem);
-    scroll-margin-top: 1.5rem;
+    margin-bottom: clamp(4.5rem, 8vw, 7rem);
+    scroll-margin-top: 2.5rem;
+  }
+
+  section:last-of-type {
+    margin-bottom: 3rem;
   }
 
   header {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: clamp(10px, 1.5vw, 20px);
     margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem);
   }
 
+  svg {
+    color: var(--accent);
+    width: clamp(26px, 3.3vw, 44px);
+    height: auto;
+    flex-shrink: 0;
+    filter: drop-shadow(0 4px #773957);
+  }
+
   header::after {
-    flex: 1;
-    height: 1px;
-    background: var(--line-strong);
     content: "";
+    flex: 1;
+    height: 4px;
+    margin-left: 10px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--line-strong) 0 4px,
+      transparent 4px 10px
+    );
+    mask-image: linear-gradient(90deg, black, transparent);
   }
 
   h2 {
-    font-size: clamp(2rem, 4vw, 3rem);
+    font-size: clamp(1.8rem, 4vw, 3.25rem);
     font-weight: 700;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.024em;
     line-height: 1;
   }
 

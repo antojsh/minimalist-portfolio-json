@@ -54,7 +54,7 @@ const fontsUrl =
     <link rel="canonical" href={canonical} />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
     <meta name="author" content={basics.name} />
-    <meta name="theme-color" content="#f6f3ed" />
+    <meta name="theme-color" content="#0c0b1c" />
 
     <meta property="og:type" content={type} />
     <meta property="og:locale" content="es_CO" />
@@ -148,7 +148,19 @@ const fontsUrl =
     line-gap-override: 0%;
   }
 
+  @font-face {
+    font-family: "Pixelify Sans";
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("/fonts/pixelify-sans-latin.woff2") format("woff2");
+  }
+
   :root {
+    --font-pixel: "Pixelify Sans", monospace;
+    --on-accent: #151124;
+    --panel: #15191e;
+    --danger: #a32113;
+    --lavender: #5945a1;
     --background: #f6f3ed;
     --surface: #ffffff;
     --ink: #15191e;
@@ -176,6 +188,115 @@ const fontsUrl =
     --shadow-sm: 0 1px 2px rgba(21, 25, 30, 0.05);
     --shadow-lg: 0 30px 60px -32px rgba(21, 25, 30, 0.3);
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media screen {
+    :root {
+      color-scheme: dark;
+      --background: #0c0b1c;
+      --surface: #15142a;
+      --panel: #1e1b36;
+      --ink: #fcf9ff;
+      --text: #e7e5f4;
+      --text-soft: #bdbbce;
+      --muted: #aaa7c2;
+      --line: #29283f;
+      --line-strong: #45415f;
+      --accent: #ff946f;
+      --accent-ink: var(--accent);
+      --accent-soft: #352333;
+      --lavender: #b6a3ff;
+      --success: #79e8bc;
+      --danger: #ff9999;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --page-width: min(1160px, 86%);
+    }
+
+    body > :is(.tool-flag, .flag) {
+      height: 3px;
+      background: linear-gradient(90deg, #ff946f, #bd73cc 40%, #8769cf 65%, #413b85);
+    }
+
+    body > main > .topbar {
+      border-bottom: 1px solid var(--line);
+    }
+
+    body > main > .topbar .crumbs li:first-child a {
+      font: 600 1.25rem/1 var(--font-pixel);
+      letter-spacing: -0.015em;
+    }
+
+    body > main > .topbar .crumbs .monogram {
+      background: url("/favicon.svg") center / contain no-repeat;
+      color: transparent;
+      font-size: 0;
+      border-radius: 0;
+    }
+
+    body > main > .topbar .crumbs {
+      flex-wrap: wrap;
+    }
+
+    body > main > .topbar .toc {
+      max-width: 100%;
+    }
+
+    body > main > .topbar .toc a:hover {
+      color: var(--lavender);
+      background: var(--surface);
+    }
+
+    body > main:has(> .topbar) h1 {
+      letter-spacing: -0.022em;
+      line-height: 1;
+      overflow-wrap: anywhere;
+    }
+
+    body > main:has(> .topbar) .head h2 {
+      letter-spacing: -0.02em;
+    }
+
+    @media (min-width: 1000px) {
+      main > .topbar + .hero:not(:has(.years, .board)) {
+        isolation: isolate;
+        position: relative;
+      }
+
+      main > .topbar + .hero:not(:has(.years, .board))::before {
+        content: "";
+        position: absolute;
+        pointer-events: none;
+        z-index: -1;
+        inset: 0 max(-12vw, (100% - 100vw) / 2) 0 50%;
+        background: url("/tools.webp") 92% center / cover no-repeat;
+        mask-image: linear-gradient(90deg, transparent 5%, black 65%), linear-gradient(transparent, black 26%, black 70%, transparent);
+        mask-composite: intersect;
+        opacity: .75;
+      }
+
+      body main > .topbar + .hero > :is(.lead, .updated, h1) {
+        max-width: min(63%, 60ch);
+      }
+
+      body main > .topbar + .hero > h1 {
+        max-width: min(63%, 15ch);
+      }
+
+      main.post > .topbar + .hero::before {
+        background-image: url("/blog.webp");
+      }
+    }
+
+    body:has(main > .topbar) {
+      background:
+        radial-gradient(ellipse 70% 560px at 80% 0, #35206466, transparent),
+        var(--background);
+    }
+  }
+
+  @media screen and (max-width: 760px) {
+    :root { --page-width: calc(100% - 40px); }
   }
 
   html {

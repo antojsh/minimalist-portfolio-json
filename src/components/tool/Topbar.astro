@@ -30,7 +30,7 @@ const { crumb, links, parent = { href: "/herramientas", label: "Herramientas" } 
     }
 
     @media (max-width: 520px) {
-        li:has(.crumb-link) {
+        li[aria-current="page"] {
             display: none;
         }
     }

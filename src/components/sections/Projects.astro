@@ -3,189 +3,223 @@ import Section from "../Section.astro"
 
 import { projects } from "@cv"
 
+const glyphs: Record<string, string> = {
+  "edu.fintra.co":
+    "M8 1h4v2h4v2h4v2h-2v7h-2V8h-2v2H6V8H4V7H0V5h4V3h4zM4 11h2v2h8v-2h1v5h-3v2H7v-2H4z",
+  "Interdiseños app y web":
+    "M4 1h12v2h2v14h-2v2h-3v-2H7v2H4v-2H2V3h2zm0 4v5h12V5zm0 8v2h3v-2zm9 0v2h3v-2z",
+  "Finexus web": "M1 3h18v14H1zm2 3v2h14V6zm1 6v2h6v-2z",
+  "Finexus App": "M4 0h12v20H4zm2 3v12h8V3zm3 14v1h2v-1z",
+  Geotech: "M6 1h8v2h3v9h-2v2h-2v2h-2v3H9v-3H7v-2H5v-2H3V3h3zm1 4v5h6V5z",
+}
+
 // Los proyectos activos van primero; el primero de ellos se destaca
-const sortedProjects = [...projects].sort(
-  (a, b) => Number(b.isActive) - Number(a.isActive)
-)
+const sortedProjects = [...projects].sort((a, b) => Number(b.isActive) - Number(a.isActive))
 ---
 
 <Section id="proyectos" title="Proyectos laborales">
   <ul class="projects">
     {
-      sortedProjects.map(
-        ({ url, description, highlights, name, isActive, image }, index) => {
-          const isFeatured = index === 0 && isActive
-          const hasCover = isFeatured && image != null
+      sortedProjects.map(({ url, description, highlights, name, isActive, image }, index) => {
+        const isFeatured = index === 0 && isActive
+        const hasCover = isFeatured && image != null
 
-          return (
-            <li class:list={{ featured: isFeatured }}>
-              <article class:list={{ "has-cover": hasCover }}>
-                {hasCover && (
-                  <div class="cover" aria-hidden="true">
-                    <img src={image} alt="" width="1118" height="628" loading="lazy" decoding="async" />
-                  </div>
-                )}
-                {url && (
-                  <span class="arrow" aria-hidden="true">
-                    ↗
-                  </span>
-                )}
-
-                <div class="content">
-                  {isActive && <span class="status">En curso</span>}
-                  <h3>
-                    {url ? (
-                      <a
-                        href={url}
-                        title={`Ver el proyecto ${name}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {name}
-                      </a>
-                    ) : (
-                      name
-                    )}
-                  </h3>
-                  <p>{description}</p>
+        return (
+          <li class:list={{ featured: isFeatured }}>
+            <article class:list={{ "has-cover": hasCover }}>
+              {hasCover && (
+                <div class="cover" aria-hidden="true">
+                  <img
+                    src={image}
+                    alt=""
+                    width="1118"
+                    height="628"
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </div>
+              )}
+              {!hasCover && (
+                <svg
+                  class="glyph no-print"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  aria-hidden="true"
+                  shape-rendering="crispEdges"
+                >
+                  <path fill-rule="evenodd" d={glyphs[name] ?? "M1 4h7V2h4v2h7v13H1z"} />
+                </svg>
+              )}
+              {url && (
+                <span class="arrow" aria-hidden="true">
+                  ↗
+                </span>
+              )}
 
-                <ul class="tags">
-                  {highlights.map((highlight) => (
-                    <li>{highlight}</li>
-                  ))}
-                </ul>
-              </article>
-            </li>
-          )
-        }
-      )
+              <div class="content">
+                {isActive && <span class="status">En curso</span>}
+                <h3>
+                  {url ? (
+                    <a
+                      href={url}
+                      title={`Ver el proyecto ${name}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {name}
+                    </a>
+                  ) : (
+                    name
+                  )}
+                </h3>
+                <p>{description}</p>
+              </div>
+
+              <ul class="tags">
+                {highlights.map((highlight) => (
+                  <li>{highlight}</li>
+                ))}
+              </ul>
+            </article>
+          </li>
+        )
+      })
     }
   </ul>
 </Section>
 
 <style>
-  .projects {
-    display: grid;
-    grid-auto-flow: dense;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .featured {
-    grid-row: span 2;
-    grid-column: span 2;
-  }
-
   article {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    height: 100%;
-    min-height: 250px;
-    padding: 24px;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: clamp(24px, 5vw, 64px);
+    align-items: center;
+    padding: 30px 48px 30px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .has-cover {
+    grid-template-columns: 1.15fr 1fr;
+    grid-template-rows: 1fr auto;
+    gap: 18px clamp(24px, 4vw, 50px);
+    padding: 14px 48px 14px 14px;
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    background: var(--surface);
-    box-shadow: var(--shadow-sm);
-    transition:
-      transform 300ms var(--ease-out),
-      box-shadow 300ms var(--ease-out),
-      border-color 300ms ease;
+    background:
+      radial-gradient(ellipse at top left, #6051264d, transparent 70%), var(--surface);
   }
 
-  article:hover {
-    border-color: var(--line-strong);
-    box-shadow: var(--shadow-lg);
-    transform: translateY(-4px);
+  @media screen {
+    .projects > li:nth-child(3n) {
+      --tile: var(--accent);
+    }
+    .projects > li:nth-child(3n + 1) {
+      --tile: #7ce9bc;
+    }
+    article:not(.has-cover) {
+      padding-left: 82px;
+    }
+    .glyph {
+      position: absolute;
+      top: 32px;
+      left: 0;
+      width: 56px;
+      height: 56px;
+      padding: 14px;
+      border-radius: 12px;
+      color: var(--tile, var(--lavender));
+      background: color-mix(in srgb, currentColor 12%, transparent);
+      border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+    }
+    .has-cover {
+      margin-bottom: 22px;
+    }
+    .has-cover .status {
+      color: #ffda76;
+    }
+    .has-cover .status::before {
+      content: "■ ";
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .glyph,
+      .arrow {
+        transition: transform 0.25s var(--ease-out);
+      }
+      article:has(a:hover) .glyph {
+        transform: translateY(-4px) rotate(-5deg);
+      }
+      article:has(a:hover) .arrow {
+        transform: translate(3px, -3px);
+      }
+    }
+    @media (max-width: 760px) {
+      article:not(.has-cover) {
+        padding-left: 0;
+      }
+      .glyph {
+        position: static;
+        width: 44px;
+        height: 44px;
+        padding: 10px;
+      }
+    }
   }
 
-  article:has(a:focus-visible) {
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
+  .cover {
+    grid-row: 1 / -1;
+    align-self: center;
   }
 
-  .status {
-    display: inline-flex;
-    align-self: flex-start;
-    align-items: center;
-    margin-bottom: 4px;
-    gap: 7px;
-    padding: 6px 11px;
-    border-radius: 999px;
-    background: rgba(28, 143, 87, 0.12);
-    color: #146c41;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+  .cover img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: var(--radius-md);
   }
 
-  .status::before {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: currentColor;
+  .has-cover .content {
+    align-self: end;
+  }
+  .has-cover .tags {
+    margin-bottom: clamp(12px, 3vw, 40px);
+  }
+
+  h3 {
+    font-size: clamp(1.45rem, 2vw, 1.85rem);
+    margin-bottom: 8px;
+    letter-spacing: -0.025em;
+  }
+
+  .featured h3 {
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+  }
+
+  h3 a::after {
+    position: absolute;
+    inset: 0;
     content: "";
+    border-radius: var(--radius-md);
   }
 
   .arrow {
     position: absolute;
-    top: 20px;
-    right: 20px;
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    color: var(--ink);
-    transition:
-      transform 300ms var(--ease-out),
-      background 300ms ease,
-      border-color 300ms ease,
-      color 300ms ease;
-  }
-
-  article:hover .arrow {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: #fff;
-    transform: rotate(45deg);
-  }
-
-  .content {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  h3 {
-    padding-right: 44px;
+    right: 6px;
+    color: var(--lavender);
     font-size: 1.4rem;
-    font-weight: 700;
-    letter-spacing: -0.035em;
-    line-height: 1.1;
   }
 
-  /* El enlace del título cubre toda la tarjeta */
-  h3 a::after {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    content: "";
+  .has-cover .arrow {
+    right: 18px;
+    top: 15px;
   }
 
-  h3 a:focus-visible {
-    outline: none;
+  a:hover,
+  .status {
+    color: var(--accent-ink);
   }
-
-  .content p {
-    font-size: 0.94rem;
-    line-height: 1.6;
+  .status {
+    font: 500 1rem var(--font-pixel);
   }
 
   .tags {
@@ -195,208 +229,62 @@ const sortedProjects = [...projects].sort(
   }
 
   .tags li {
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    color: var(--accent-ink);
-    font-size: 0.78rem;
-    font-weight: 600;
+    font-size: 0.82rem;
+    color: var(--text-soft);
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    padding: 5px 9px;
   }
 
-  /* Proyecto destacado en oscuro */
-  .featured article {
-    --pad: clamp(26px, 3.5vw, 40px);
-
-    isolation: isolate;
-    overflow: hidden;
-    padding: var(--pad);
-    border-color: var(--dark);
-    background:
-      radial-gradient(
-        circle at 88% 12%,
-        rgba(226, 88, 58, 0.42),
-        transparent 46%
-      ),
-      radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.09) 1px, transparent 0)
-        0 0 / 22px 22px,
-      var(--dark);
-    color: #fff;
-  }
-
-  .featured .content {
-    justify-content: flex-end;
-  }
-
-  /* Portada de fondo: ocupa la parte superior y se funde con el fondo oscuro */
-  .cover {
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: -1;
-    height: 60%;
-    overflow: hidden;
-  }
-
-  .cover img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 0%;
-    transition: transform 700ms var(--ease-out);
-  }
-
-  /* Fondo liso para que el degradado de la portada se funda sin costuras */
-  .featured .has-cover {
-    background: var(--dark);
-  }
-
-  .cover::after {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to bottom, rgba(21, 25, 30, 0) 45%, var(--dark));
-    content: "";
-  }
-
-  .featured article:hover .cover img {
-    transform: scale(1.03);
-  }
-
-  .featured h3 {
-    padding-right: 0;
-    color: #fff;
-    font-size: clamp(2.4rem, 5vw, 3.75rem);
-    letter-spacing: -0.045em;
-    line-height: 0.95;
-  }
-
-  .featured .content p {
-    max-width: 42ch;
-    color: rgba(255, 255, 255, 0.74);
-    font-size: 1.1rem;
-  }
-
-  .featured .status {
-    background: rgba(94, 224, 160, 0.14);
-    color: #6ee7b0;
-  }
-
-  .featured .arrow {
-    top: var(--pad);
-    right: var(--pad);
-    border-color: rgba(255, 255, 255, 0.24);
-    background: rgba(21, 25, 30, 0.72);
-    color: #fff;
-    backdrop-filter: blur(6px);
-  }
-
-  .featured article:hover .arrow {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--ink);
-  }
-
-  .featured .tags li {
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(255, 255, 255, 0.06);
-    color: #fff;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .status::before {
-      animation: status-blink 1.8s ease-in-out infinite;
+  @media (max-width: 760px) {
+    article,
+    .has-cover {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto;
+      gap: 16px;
+      padding-right: 0;
     }
-  }
-
-  @keyframes status-blink {
-    50% {
-      opacity: 0.35;
+    .has-cover {
+      padding: 12px;
     }
-  }
-
-  @media (max-width: 900px) {
-    .projects {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    h3 {
+      padding-right: 32px;
     }
-
-    .featured {
-      grid-row: auto;
+    .arrow {
+      top: 28px;
     }
-
-    .featured article {
-      min-height: 340px;
+    .has-cover .arrow {
+      top: auto;
+      bottom: 14px;
     }
-
-    /* La portada se apila arriba, a sangre, y el texto va debajo */
-    .cover {
-      position: relative;
-      z-index: auto;
-      height: auto;
-      margin: calc(var(--pad) * -1) calc(var(--pad) * -1) 0;
-      aspect-ratio: 16 / 9;
-    }
-
-    /* Si queda una tarjeta sola en la última fila, ocupa todo el ancho */
-    .projects > li:last-child:nth-child(even) {
-      grid-column: 1 / -1;
-    }
-  }
-
-  @media (max-width: 600px) {
-    .projects {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .featured {
-      grid-column: auto;
-    }
-
-    article {
-      min-height: 0;
+    .has-cover .tags {
+      margin: 0 32px 0 0;
     }
   }
 
   @media print {
-    .projects {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    article {
-      min-height: 0;
-      box-shadow: none;
+    article,
+    .has-cover {
+      display: block;
+      padding: 8px 0;
+      border: none;
       break-inside: avoid;
     }
-
-    .featured article,
-    .featured .has-cover {
-      min-height: 0;
-      border-color: var(--line);
-      background: #fff;
-      color: var(--text);
+    .tags,
+    .has-cover .tags {
+      margin: 4px 0;
     }
-
-    .cover,
-    .arrow {
-      display: none;
+    .tags li {
+      padding: 2px 4px;
     }
-
+    h3,
     .featured h3 {
-      color: var(--ink);
-      font-size: 1.8rem;
+      font-size: 1.3rem;
+      margin-bottom: 0;
     }
-
-    .featured .content p {
-      color: var(--text-soft);
-    }
-
-    .featured .tags li {
-      border: 0;
-      background: var(--accent-soft);
-      color: var(--accent-ink);
-    }
-
-    .featured .status {
-      background: rgba(28, 143, 87, 0.12);
-      color: #146c41;
+    .arrow,
+    .cover {
+      display: none;
     }
   }
 </style>

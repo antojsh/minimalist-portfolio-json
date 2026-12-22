@@ -67,6 +67,7 @@ const profilesInfo = profiles.map(({ network, url }) => {
 </button>
 
 <ninja-keys
+  class="dark"
   data-info={JSON.stringify(profilesInfo)}
   placeholder="Buscar comando"
   hideBreadcrumbs></ninja-keys>
@@ -140,17 +141,14 @@ const profilesInfo = profiles.map(({ network, url }) => {
   }
 
   .palette-trigger {
-    position: fixed;
-    right: 20px;
-    bottom: 20px;
-    z-index: 40;
     display: inline-flex;
     align-items: center;
     gap: 10px;
+    margin-left: auto;
     padding: 7px 16px 7px 7px;
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 999px;
-    background: rgba(21, 25, 30, 0.88);
+    background: var(--surface);
     box-shadow: 0 16px 36px -14px rgba(21, 25, 30, 0.6);
     color: #fff;
     font: inherit;
@@ -164,7 +162,7 @@ const profilesInfo = profiles.map(({ network, url }) => {
   }
 
   .palette-trigger:hover {
-    background: var(--ink);
+    background: var(--line-strong);
     transform: translateY(-2px);
   }
 
@@ -181,25 +179,5 @@ const profilesInfo = profiles.map(({ network, url }) => {
     font-family: var(--font-mono);
     font-size: 0.75rem;
     text-align: center;
-  }
-
-  @keyframes palette-in {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .palette-trigger {
-      animation: palette-in 600ms var(--ease-out) 900ms both;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .palette-trigger {
-      right: 14px;
-      bottom: 14px;
-    }
   }
 </style>

@@ -4,6 +4,21 @@ import Section from "../Section.astro"
 import { skills } from "@cv"
 
 // Agrupa por nivel respetando el orden en que aparecen en el cv.json
+const keys: Record<string, [string, string]> = {
+  Angular: ["A", "#ff7095"],
+  HTML: ["<>", "#ff986a"],
+  CSS: ["#", "#8ebaff"],
+  JavaScript: ["JS", "#ffda60"],
+  Tailwind: ["≈", "#68dfff"],
+  TypeScript: ["TS", "#72bbff"],
+  Node: ["JS", "#91e484"],
+  MySQL: ["SQL", "#ffc67f"],
+  Git: ["⑂", "#ff876a"],
+  GitHub: ["GH", "#f7f1ff"],
+  "Next.js": ["N", "#ffffff"],
+  Astro: ["A", "#ff9d7a"],
+  React: ["⚛", "#6ae0ff"],
+}
 const levels = [...new Set(skills.map(({ level }) => level))]
 const groups = levels.map((level) => ({
   level,
@@ -11,7 +26,7 @@ const groups = levels.map((level) => ({
 }))
 ---
 
-<Section id="herramientas" title="Herramientas">
+<Section id="herramientas" title="Tecnologías">
   <div class="groups">
     {
       groups.map(({ level, items }, index) => (
@@ -19,7 +34,12 @@ const groups = levels.map((level) => ({
           <h3>{level}</h3>
           <ul>
             {items.map(({ name }) => (
-              <li>{name}</li>
+              <li style={`--tint:${keys[name]?.[1] ?? "var(--lavender)"}`}>
+                <span aria-hidden="true" class="no-print">
+                  {keys[name]?.[0] ?? name.slice(0, 2)}
+                </span>
+                {name}
+              </li>
             ))}
           </ul>
         </div>
@@ -30,111 +50,90 @@ const groups = levels.map((level) => ({
 
 <style>
   .group {
-    display: grid;
-    grid-template-columns: 180px minmax(0, 1fr);
-    align-items: start;
-    gap: 24px;
-    padding: 28px 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .group:last-child {
-    border-bottom: 1px solid var(--line);
-  }
-
-  h3 {
-    padding-top: 10px;
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  li {
-    padding: 9px 16px;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--text);
-    font-size: 0.95rem;
-    font-weight: 500;
-    transition:
-      transform 200ms var(--ease-out),
-      border-color 200ms ease;
-  }
-
-  li:hover {
-    border-color: var(--ink);
-    transform: translateY(-2px);
-  }
-
-  .primary h3 {
-    color: var(--accent-ink);
-  }
-
-  .primary li {
-    display: inline-flex;
     align-items: center;
+    gap: 20px;
+  }
+  .group + .group {
+    margin-top: 28px;
+  }
+  h3 {
+    flex: 0 0 132px;
+    font: 500 1.4rem var(--font-pixel);
+    color: var(--lavender);
+  }
+  .primary h3 {
+    color: var(--accent);
+  }
+  ul {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
     gap: 12px;
-    padding: 14px 22px 14px 18px;
-    border-color: var(--ink);
-    border-radius: var(--radius-md);
-    background: var(--ink);
-    color: #fff;
-    font-family: var(--font-display);
-    font-size: clamp(1.15rem, 2vw, 1.4rem);
-    font-weight: 700;
-    letter-spacing: -0.03em;
   }
-
-  .primary li::before {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--accent);
-    content: "";
+  li {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px 12px 10px;
+    gap: 12px;
+    font-weight: 600;
+    background:
+      linear-gradient(120deg, color-mix(in srgb, var(--tint) 10%, transparent), transparent),
+      var(--surface);
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 4px #24213e;
   }
-
-  .primary li:hover {
-    border-color: var(--accent-ink);
-    background: var(--accent-ink);
+  li span {
+    min-width: 36px;
+    text-align: center;
+    color: var(--tint);
+    font: 600 1.45rem var(--font-pixel);
   }
-
-  .primary li:hover::before {
-    background: #fff;
+  @media (prefers-reduced-motion: no-preference) {
+    li {
+      transition:
+        transform 150ms,
+        border-color 150ms;
+    }
+    li:hover {
+      border-color: var(--tint);
+      transform: translateY(-4px);
+    }
   }
-
-  @media (max-width: 640px) {
+  @media (max-width: 760px) {
     .group {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 16px;
-      padding: 22px 0;
+      display: block;
     }
-
     h3 {
-      padding-top: 0;
+      margin-bottom: 16px;
+    }
+    ul {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    li {
+      font-size: 0.86rem;
+      gap: 4px;
+      padding: 10px 4px;
+    }
+    li span {
+      font-size: 1.15rem;
     }
   }
-
   @media print {
     .group {
-      grid-template-columns: 120px minmax(0, 1fr);
-      padding: 14px 0;
       break-inside: avoid;
     }
-
-    .primary li {
-      border-color: var(--line-strong);
-      background: #fff;
-      color: var(--ink);
+    li {
+      background: none;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+    }
+    h3 {
+      font: 600 1rem var(--font-body);
     }
   }
 </style>

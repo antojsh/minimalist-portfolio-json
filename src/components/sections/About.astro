@@ -7,140 +7,119 @@ import { getYearsOfExperience } from "@/lib/cv"
 const { summary } = basics
 const yearsOfExperience = getYearsOfExperience()
 const productNames = new Intl.ListFormat("es", { type: "conjunction" }).format(
-  personalProjects.map(({ name }) => name)
+  personalProjects.map(({ name }) => name),
 )
 ---
 
 <Section id="sobre-mi" title="Sobre mí">
   <div class="about">
+    <figure>
+      <img src={basics.image} alt={basics.name} width="280" height="280" loading="lazy" />
+      <figcaption class="no-print">
+        {basics.location.city} · {basics.location.countryCode}
+      </figcaption>
+    </figure>
     <div class="summary">
       <p>{summary}</p>
-    </div>
-
-    <div class="stat stat-dark">
-      <strong>{yearsOfExperience}+</strong>
-      <span>años construyendo productos web</span>
-    </div>
-
-    <div class="stat stat-soft">
-      <strong>{personalProjects.length}</strong>
-      <span>productos propios: {productNames}</span>
+      <div class="stats">
+        <span><strong>{yearsOfExperience}+</strong> años de experiencia</span>
+        <span
+          ><strong>{personalProjects.length}</strong> productos propios: {productNames}</span
+        >
+      </div>
     </div>
   </div>
 </Section>
-
 <style>
   .about {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
-    gap: 16px;
-  }
-
-  .summary {
-    position: relative;
-    display: flex;
-    grid-row: span 2;
+    grid-template-columns: minmax(0, 28%) 1fr;
     align-items: center;
-    padding: clamp(28px, 4.5vw, 52px);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    box-shadow: var(--shadow-sm);
+    gap: clamp(32px, 6vw, 90px);
   }
-
-  .summary::before {
+  figure {
+    position: relative;
+  }
+  figure::before {
     position: absolute;
-    top: clamp(28px, 4.5vw, 52px);
-    bottom: clamp(28px, 4.5vw, 52px);
-    left: -1px;
-    width: 4px;
-    border-radius: 0 4px 4px 0;
-    background: var(--accent);
     content: "";
+    inset: 20px -20px -20px 20px;
+    background: radial-gradient(#927aff 1.3px, transparent 1.5px) 0 0 / 10px 10px;
+    mask-image: linear-gradient(115deg, transparent, black);
   }
-
+  figure img {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    clip-path: polygon(
+      0 18px,
+      18px 18px,
+      18px 0,
+      100% 0,
+      100% calc(100% - 18px),
+      calc(100% - 18px) calc(100% - 18px),
+      calc(100% - 18px) 100%,
+      0 100%
+    );
+  }
+  figcaption {
+    position: absolute;
+    bottom: 12px;
+    left: 10px;
+    padding: 6px 10px;
+    font: 500 1.02rem var(--font-pixel);
+    background: var(--lavender);
+    color: var(--on-accent);
+  }
   .summary p {
-    max-width: 62ch;
+    font-size: clamp(1.05rem, 1.7vw, 1.42rem);
     color: var(--text);
-    font-size: clamp(1.1rem, 1.7vw, 1.32rem);
-    letter-spacing: -0.01em;
-    line-height: 1.6;
   }
-
-  .stat {
+  .stats {
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 28px;
-    padding: 26px 28px;
-    border-radius: var(--radius-lg);
+    gap: 32px;
+    padding-top: 24px;
+    margin-top: 25px;
+    border-top: 1px solid var(--line-strong);
+    color: var(--text-soft);
   }
-
-  .stat strong {
-    font-family: var(--font-display);
-    font-size: clamp(3.25rem, 6vw, 4.5rem);
-    font-weight: 800;
-    letter-spacing: -0.06em;
-    line-height: 0.85;
+  .stats span {
+    flex: 1;
   }
-
-  .stat span {
-    font-size: 0.95rem;
-    line-height: 1.4;
-  }
-
-  .stat-dark {
-    background:
-      radial-gradient(circle at 100% 0%, rgba(226, 88, 58, 0.28), transparent 60%),
-      var(--dark);
-    color: rgba(255, 255, 255, 0.74);
-  }
-
-  .stat-dark strong {
+  strong {
+    display: block;
     color: var(--accent);
+    font: 600 clamp(2.8rem, 4.4vw, 4rem)/1 var(--font-pixel);
+    margin-bottom: 8px;
   }
-
-  .stat-soft {
-    background: var(--accent-soft);
-    color: var(--text);
+  span + span strong {
+    color: var(--lavender);
   }
-
-  .stat-soft strong {
-    color: var(--accent-ink);
-  }
-
   @media (max-width: 760px) {
     .about {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: 1fr;
+      gap: 44px;
     }
-
-    .summary {
-      grid-column: 1 / -1;
-      grid-row: auto;
+    figure {
+      width: min(70%, 240px);
     }
-  }
-
-  @media (max-width: 420px) {
-    .stat {
-      padding: 22px;
+    .stats {
+      gap: 12px;
+      font-size: 0.88rem;
     }
   }
-
   @media print {
-    .summary,
-    .stat {
-      border: 1px solid var(--line);
-      box-shadow: none;
-      break-inside: avoid;
+    .about {
+      grid-template-columns: 120px 1fr;
+      gap: 16px;
     }
-
-    .stat-dark {
-      background: #fff;
-      color: var(--text-soft);
+    figure::before,
+    .stats {
+      display: none;
     }
-
-    .stat-dark strong {
-      color: var(--accent-ink);
+    .summary p {
+      font-size: 1rem;
     }
   }
 </style>

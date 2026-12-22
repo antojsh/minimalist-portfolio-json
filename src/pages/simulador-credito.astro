@@ -596,7 +596,7 @@ const jsonLd = {
         border: 1px solid var(--line-strong);
         border-radius: 999px;
         background: var(--sheet);
-        color: var(--text-soft);
+        color: var(--text);
         font: inherit;
         font-size: 0.88rem;
         font-variant-numeric: tabular-nums;
@@ -606,12 +606,13 @@ const jsonLd = {
     .chip:hover {
         border-color: var(--ink);
         color: var(--ink);
+        background: var(--panel);
     }
 
     .chip[aria-pressed="true"] {
         border-color: var(--ink);
-        background: var(--ink);
-        color: #fff;
+        background: var(--lavender);
+        color: var(--on-accent);
     }
 
     .more {
@@ -859,8 +860,8 @@ const jsonLd = {
     }
 
     .segmented button[aria-pressed="true"] {
-        background: var(--ink);
-        color: #fff;
+        background: var(--lavender);
+        color: var(--on-accent);
     }
 
     .table-wrap {
@@ -905,6 +906,24 @@ const jsonLd = {
     @media (max-width: 420px) {
         .options {
             --cols: 1;
+        }
+    }
+    @media (max-width: 420px) {
+        .money select {
+            min-width: 0;
+            max-width: 48%;
+        }
+
+        .field {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .money {
+            min-width: 0;
+        }
+
+        .hint {
+            overflow-wrap: anywhere;
         }
     }
 </style>

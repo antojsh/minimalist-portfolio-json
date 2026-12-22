@@ -666,10 +666,10 @@ const jsonLd = {
 
 <style>
     main {
-        --red: #c42a1a;
-        --red-ink: #a32113;
-        --red-soft: #f9e0d9;
-        --sheet: #fffdf9;
+        --red: var(--accent);
+        --red-ink: var(--accent-ink);
+        --red-soft: var(--accent-soft);
+        --sheet: var(--surface);
         --gutter: clamp(16px, 4vw, 40px);
 
         width: min(1200px, 100%);
@@ -740,8 +740,8 @@ const jsonLd = {
         width: 34px;
         height: 34px;
         border-radius: 10px;
-        background: var(--ink);
-        color: #fff;
+        background: var(--panel);
+        color: var(--text);
         font-family: var(--font-display);
         font-size: 0.8rem;
         font-weight: 800;
@@ -765,7 +765,7 @@ const jsonLd = {
     }
 
     .toc a:hover {
-        background: rgba(21, 25, 30, 0.06);
+        background: rgba(182, 163, 255, 0.10);
         color: var(--ink);
     }
 
@@ -962,14 +962,14 @@ const jsonLd = {
         width: 22px;
         height: 22px;
         border-radius: 50%;
-        background: #fff;
+        background: var(--panel);
         box-shadow: 0 1px 3px rgba(21, 25, 30, 0.25);
         transition: transform 200ms var(--ease-out);
         content: "";
     }
 
     .switch input:checked + .track {
-        background: var(--ink);
+        background: var(--accent);
     }
 
     .switch input:checked + .track::after {
@@ -1166,7 +1166,7 @@ const jsonLd = {
     .formula {
         padding: 10px 12px;
         border-radius: 8px;
-        background: rgba(21, 25, 30, 0.05);
+        background: rgba(182, 163, 255, 0.08);
         color: var(--text-soft);
         font-family: var(--font-mono);
         font-size: 0.85rem;
@@ -1225,7 +1225,7 @@ const jsonLd = {
             gap: 10px;
             padding: 14px 18px;
             border-radius: 14px;
-            background: var(--ink);
+            background: var(--panel);
             color: rgba(255, 255, 255, 0.75);
             font-size: 0.88rem;
             text-decoration: none;
@@ -1245,7 +1245,7 @@ const jsonLd = {
         }
 
         .peek b {
-            color: #fff;
+            color: var(--text);
             font-family: var(--font-display);
             font-size: 1.35rem;
             font-weight: 800;
@@ -1255,7 +1255,7 @@ const jsonLd = {
 
         .peek-more {
             margin-left: auto;
-            color: #fff;
+            color: var(--text);
             font-weight: 600;
         }
     }
@@ -1443,7 +1443,7 @@ const jsonLd = {
     }
 
     .bars li:last-child .bar b {
-        color: #fff;
+        color: var(--on-accent);
     }
 
     /* Fórmula */

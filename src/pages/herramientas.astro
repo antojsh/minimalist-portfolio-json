@@ -1,4 +1,5 @@
 ---
+import CollectionHero from "@/components/CollectionHero.astro";
 import Layout from "@/layouts/Layout.astro";
 import "@/styles/tools.css";
 import { basics } from "@cv";
@@ -11,6 +12,7 @@ import { formatCompact, simulate as simulateSavings } from "@/lib/interes-compue
 import { wheelSegments } from "@/lib/ruleta";
 
 const REVIEW = "2026-11-10";
+const categoryId = (title: string) => title.toLowerCase().replace(/\s+/g, "-");
 import { addedPerHour, kindOf } from "@/lib/horas-extra";
 import { netSalary } from "@/lib/salario-neto";
 import { dayFor, getCity } from "@/lib/pico-y-placa";
@@ -308,36 +310,29 @@ const jsonLd = {
 ---
 
 <Layout title={title} description={description} canvas={false} jsonLd={jsonLd}>
-    <div class="tool-flag" aria-hidden="true"></div>
+    <CollectionHero title="Utilidades" image="tools">
+        {all.length} herramientas gratuitas para el día a día en Colombia. Sin registros ni anuncios.
+    </CollectionHero>
 
-    <main class="tool">
-        <header class="topbar">
-            <nav aria-label="Ruta de navegación">
-                <ol class="crumbs">
-                    <li>
-                        <a href="/"><span class="monogram" aria-hidden="true">AS</span>antojsh.dev</a>
-                    </li>
-                    <li aria-current="page">Herramientas</li>
-                </ol>
+    <main class="tool directory">
+        <div class="filters">
+            <label hidden class="lookup">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+                </svg>
+                <input type="search" aria-label="Buscar herramientas" placeholder="Buscar una herramienta…" />
+            </label>
+            <nav aria-label="Categorías">
+                {groups.map(({ title }) => <a href={`#${categoryId(title)}`}>{title}</a>)}
             </nav>
-            <nav class="toc" aria-label="Categorías">
-                {groups.map(({ title }) => <a href={`#${title.toLowerCase().replace(/\s+/g, "-")}`}>{title}</a>)}
-            </nav>
-        </header>
-
-        <section class="hero">
-            <h1>Herramientas <span>gratis</span></h1>
-            <p class="lead">
-                {all.length} utilidades que hice para resolver cosas que la gente busca todos los días. Sin registro, sin
-                anuncios y, casi siempre, <strong>calculadas en tu navegador</strong>: tus datos no salen de tu equipo.
-            </p>
-        </section>
+        </div>
+        <p class="results" role="status"></p>
 
         {
             groups.map(({ title, intro, tools }) => (
-                <section id={title.toLowerCase().replace(/\s+/g, "-")} class="group" aria-labelledby={`${title}-titulo`}>
+                <section id={categoryId(title)} class="group" aria-labelledby={`${categoryId(title)}-titulo`}>
                     <header class="head">
-                        <h2 id={`${title}-titulo`}>{title}</h2>
+                        <h2 id={`${categoryId(title)}-titulo`}>{title}</h2>
                         <p>{intro}</p>
                     </header>
                     <ul class="cards">
@@ -371,23 +366,76 @@ const jsonLd = {
     </main>
 </Layout>
 
+<script>
+    const lookup = document.querySelector<HTMLElement>(".lookup")!;
+    const search = lookup.querySelector("input")!;
+    const result = document.querySelector(".results")!;
+    const normalize = (text: string) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+    const links = document.querySelectorAll<HTMLAnchorElement>(".filters nav a");
+    const sections = document.querySelectorAll<HTMLElement>(".directory .group");
+    function filter() {
+        const query = normalize(search.value.trim());
+        let matches = 0;
+        sections.forEach((section, i) => {
+            const cards = section.querySelectorAll("li");
+            const group = normalize(links[i].textContent ?? "");
+            let count = 0;
+            for (const card of cards) {
+                card.hidden = !normalize(card.textContent ?? "").includes(query) && !group.includes(query);
+                if (!card.hidden) count++;
+            }
+            matches += count;
+            section.hidden = links[i].hidden = !count;
+        });
+        result.textContent = !query ? "" : matches === 0 ? "Sin resultados. Prueba con otro término." :
+            matches === 1 ? "1 herramienta" : matches + " herramientas";
+    }
+    lookup.hidden = false;
+    search.addEventListener("input", filter);
+    window.addEventListener("pageshow", filter);
+</script>
+
 <style>
-    .hero h1 {
-        max-width: none;
+    .directory { width: var(--page-width); padding-inline: 0; }
+    .filters { margin: 24px 0; display: grid; gap: 20px; }
+    .lookup:not([hidden]) {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 18px;
+        border: 1px solid var(--line-strong);
+        background: var(--surface);
+        color: var(--lavender);
+        border-radius: 12px;
     }
-
-    .group {
-        scroll-margin-top: 16px;
+    .lookup:focus-within { border-color: var(--lavender); }
+    .lookup input {
+        flex: 1;
+        min-width: 0;
+        padding: 18px 0;
+        font: inherit;
+        color: var(--ink);
+        outline: none;
+        background: transparent;
+        border: none;
     }
-
-    .tool > .group:first-of-type {
-        margin-top: clamp(3rem, 6vw, 4.5rem);
+    input::placeholder { color: var(--muted); }
+    .filters nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filters nav a {
+        text-decoration: none;
+        font-size: .875rem;
+        border: 1px solid var(--line-strong);
+        border-radius: 8px;
+        padding: 9px 13px;
     }
-
+    .filters nav a:hover { background: var(--panel); color: var(--lavender); }
+    .group { scroll-margin-top: 16px; margin-top: 52px; }
+    .group .head h2 { font: 500 clamp(1.7rem,3vw,2.5rem)/1.1 var(--font-pixel); letter-spacing: -.025em; }
+    .group:target .head h2 { color: var(--accent); }
     .cards {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
-        gap: 16px;
+        gap: 18px;
     }
 
     .card {
@@ -395,7 +443,7 @@ const jsonLd = {
         grid-template-rows: auto 1fr;
         height: 100%;
         overflow: hidden;
-        border-radius: 22px;
+        border-radius: var(--radius-lg);
         background: var(--sheet);
         box-shadow: inset 0 0 0 1px var(--line);
         text-decoration: none !important;
@@ -406,7 +454,7 @@ const jsonLd = {
 
     .card:hover {
         box-shadow:
-            inset 0 0 0 1px var(--ink),
+            inset 0 0 0 1px var(--tone),
             0 24px 40px -28px rgba(21, 25, 30, 0.5);
         transform: translateY(-4px);
     }
@@ -441,44 +489,21 @@ const jsonLd = {
         opacity: 0.8;
     }
 
-    .tone-red .preview {
-        background: var(--red);
-        color: #fff;
-    }
+    .tone-red { --tone: #ff957c; }
+    .tone-ink { --tone: #b6a3ff; }
+    .tone-amber { --tone: #ffcd67; }
+    .tone-green { --tone: #66e5bf; }
+    .tone-blue { --tone: #7ab8ff; }
+    .tone-paper { --tone: #ffadd7; }
 
-    .tone-ink .preview {
-        background: var(--board);
-        color: #fff;
+    .preview {
+        color: var(--tone);
+        background:
+            radial-gradient(color-mix(in srgb, var(--tone) 18%, transparent) 1px, transparent 1px) 0 0 / 14px 14px,
+            linear-gradient(115deg, var(--panel), color-mix(in srgb, var(--tone) 20%, var(--panel)));
     }
-
-    .tone-ink .preview b {
-        color: var(--amber);
-    }
-
-    .tone-amber .preview {
-        background: var(--amber);
-        color: var(--ink);
-    }
-
-    .tone-green .preview {
-        background: #1f4d3a;
-        color: #fff;
-    }
-
-    .tone-blue .preview {
-        background: #003893;
-        color: #fff;
-    }
-
-    .tone-paper .preview {
-        background: #efe7d8;
-        color: var(--ink);
-    }
-
-    .tone-paper .preview b {
-        color: var(--red);
-    }
-
+    .preview small { color: var(--ink); }
+    .preview b { font-family: var(--font-pixel); font-weight: 500; letter-spacing: -.02em; }
     .mini-wheel {
         position: absolute;
         top: -40px;
@@ -523,7 +548,7 @@ const jsonLd = {
 
     .body em {
         margin-top: 6px;
-        color: var(--red);
+        color: var(--tone);
         font-size: 0.9rem;
         font-style: normal;
         font-weight: 700;
@@ -539,6 +564,7 @@ const jsonLd = {
     }
 
     @media (prefers-reduced-motion: reduce) {
+        .card:hover, .card:hover .mini-wheel { transform: none; }
         .card,
         .mini-wheel {
             transition: none;

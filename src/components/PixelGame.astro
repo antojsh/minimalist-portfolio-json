@@ -1,0 +1,278 @@
+<button id="pixel-game-launch" class="launch" type="button" hidden>
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor">
+    <path d="M5 5h14v2h2v3h1v8h-3v-2h-3v-2H8v2H5v2H2v-8h1V7h2z"></path>
+    <path fill="#100e25" d="M6 8h2v2h2v2H8v2H6v-2H4v-2h2zm10 0h2v2h-2zm2 3h2v2h-2z"></path>
+  </svg>
+  Jugar
+</button>
+<dialog id="pixel-game-dialog" aria-labelledby="game-title">
+  <section class="panel">
+    <button class="close" type="button" aria-label="Cerrar juego">×</button>
+    <p class="eyebrow">ARCADE</p>
+    <h2 id="game-title">Pares nocturnos</h2>
+    <p class="hint">Encuentra las seis parejas.</p>
+    <div class="toolbar">
+      <span>Intentos: <strong class="count">0</strong></span><button
+        class="reset"
+        type="button">Reiniciar</button>
+    </div>
+    <div class="board" aria-label="Cartas"></div>
+    <p class="status" role="status" aria-live="polite"></p>
+  </section>
+</dialog>
+<style>
+  .launch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 16px;
+    border: 1px solid #ffffff40;
+    border-radius: 10px;
+    background: #100e25b3;
+    color: white;
+    font:
+      600 14px Inter,
+      sans-serif;
+    cursor: pointer;
+  }
+  .launch[hidden] {
+    display: none;
+  }
+  .launch svg {
+    color: var(--accent);
+  }
+  .launch:hover,
+  .reset:hover,
+  .close:hover,
+  .board :global(.card:not([data-open]):hover) {
+    border-color: var(--accent);
+  }
+  dialog {
+    width: min(440px, calc(100% - 24px));
+    max-height: calc(100% - 24px);
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    background: var(--background);
+    color: var(--text);
+    overflow: auto;
+    box-sizing: border-box;
+  }
+  dialog::backdrop {
+    background: #070616bb;
+  }
+  .panel {
+    position: relative;
+    padding: clamp(16px, 5vw, 28px);
+  }
+  .close,
+  .reset,
+  .board :global(.card) {
+    cursor: pointer;
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+  }
+  .close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    font-size: 23px;
+  }
+  .eyebrow {
+    color: var(--lavender);
+    font: 600 12px var(--font-pixel);
+    letter-spacing: 0.13em;
+    margin: 0 0 8px;
+  }
+  h2 {
+    font: 700 clamp(24px, 6vw, 34px) var(--font-pixel);
+    color: var(--ink);
+    margin: 0;
+  }
+  .hint {
+    color: var(--text-soft);
+    font-size: 14px;
+    margin: 6px 0 20px;
+  }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .count {
+    color: var(--ink);
+  }
+  .reset {
+    border-radius: 8px;
+    padding: 8px 12px;
+    font: inherit;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .board :global(.card) {
+    aspect-ratio: 1;
+    padding: 0;
+    min-width: 0;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: var(--lavender);
+    font: 700 clamp(22px, 7vw, 36px) var(--font-pixel);
+    transition:
+      background 0.15s,
+      transform 0.15s;
+  }
+  .board :global(.card[data-open]) {
+    background: #211d38;
+    border-color: var(--lavender);
+  }
+  .board :global(.card[data-match]) {
+    border-color: var(--accent);
+    background: #251c30;
+  }
+  .board :global(.card svg) {
+    width: 45px;
+    max-width: 72%;
+    height: auto;
+    shape-rendering: crispEdges;
+  }
+  .status {
+    min-height: 1.3em;
+    color: var(--accent);
+    font-size: 14px;
+    margin: 12px 0 0;
+  }
+  .board :global(button:focus-visible),
+  button:focus-visible {
+    outline: 2px solid #b6a3ff;
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .board :global(.card) {
+      transition: none;
+    }
+  }
+  @media print {
+    .launch,
+    dialog {
+      display: none !important;
+    }
+  }
+</style>
+<script>
+  const launch = document.querySelector<HTMLButtonElement>("#pixel-game-launch")!
+  const dialog = document.querySelector<HTMLDialogElement>("#pixel-game-dialog")!
+  const board = dialog.querySelector<HTMLDivElement>(".board")!
+  const count = dialog.querySelector<HTMLElement>(".count")!
+  const status = dialog.querySelector<HTMLElement>(".status")!
+  const reset = dialog.querySelector<HTMLButtonElement>(".reset")!
+  const sprites = [
+    ["Gato", ["100000001","110000011","111111111","111111111","110111011","110111011","111101111","011111110","001111100"], "#ff946f"],
+    ["Estrella", ["000010000","000111000","000111000","111111111","011111110","001111100","001111100","011101110","011000110"], "#ffd66f"],
+    ["Corazón", ["000000000","011101110","110111111","101111111","111111111","011111110","001111100","000111000","000010000"], "#ff829f"],
+    ["Café", ["001001000","010010000","001001000","000000000","111111100","111111111","111111101","111111111","011111000"], "#f0c7a5"],
+    ["Sol", ["000010000","010000010","000111000","001111100","101111101","001111100","000111000","010000010","000010000"], "#ffbd64"],
+    ["Luna", ["000111000","001110000","011100000","111100000","111100001","111110011","011111111","001111110","000111100"], "#b6a3ff"],
+  ] as const
+  let first: { card: HTMLButtonElement; id: number; hide: () => void } | null = null
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let attempts = 0
+  let pairs = 0
+  function restart() {
+    clearTimeout(timer)
+    timer = undefined
+    first = null
+    attempts = 0
+    pairs = 0
+    count.textContent = "0"
+    status.textContent = ""
+    board.replaceChildren()
+    const deck = [...sprites.keys(), ...sprites.keys()]
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[deck[i], deck[j]] = [deck[j], deck[i]]
+    }
+    deck.forEach((id, index) => {
+      const card = document.createElement("button")
+      card.type = "button"
+      card.className = "card"
+      hide()
+      function hide() {
+        card.removeAttribute("data-open")
+        card.textContent = "?"
+        card.setAttribute("aria-label", "Carta " + (index + 1) + ", oculta")
+      }
+      card.addEventListener("click", () => {
+        if (timer || card.hasAttribute("data-open")) return
+        const [name, rows, color] = sprites[id]
+        const pixels = rows
+          .flatMap((row, y) =>
+            [...row].flatMap((v, x) =>
+              v === "1" ? ['<rect x="' + x + '" y="' + y + '" width="1" height="1"/>'] : [],
+            ),
+          )
+          .join("")
+        card.innerHTML =
+          '<svg viewBox="0 0 9 9" aria-hidden="true" fill="' + color + '">' + pixels + "</svg>"
+        card.setAttribute("data-open", "")
+        card.setAttribute("aria-label", "Carta " + (index + 1) + ", " + name)
+        if (!first) {
+          first = { card, id, hide }
+          return
+        }
+        const previous = first
+        first = null
+        count.textContent = String(++attempts)
+        if (previous.id === id) {
+          for (const match of [previous.card, card]) {
+            match.setAttribute("data-match", "")
+            match.setAttribute("aria-disabled", "true")
+          }
+          if (++pairs === sprites.length) {
+            status.textContent =
+              "¡Victoria! Encontraste las seis parejas en " +
+              attempts +
+              " intentos."
+            reset.textContent = "Volver a jugar"
+          }
+        } else {
+          timer = setTimeout(() => {
+            previous.hide()
+            hide()
+            timer = undefined
+          }, 800)
+        }
+      })
+      board.append(card)
+    })
+    reset.textContent = "Reiniciar"
+  }
+  dialog.addEventListener("keydown", (event) => {
+    // Los atajos globales de la paleta no deben abrir otra ventana encima del juego.
+    event.stopPropagation()
+  })
+  launch.hidden = false
+  launch.addEventListener("click", () => {
+    restart()
+    dialog.showModal()
+  })
+  reset.addEventListener("click", restart)
+  dialog.querySelector(".close")!.addEventListener("click", () => dialog.close())
+  dialog.addEventListener("close", () => {
+    clearTimeout(timer)
+    timer = undefined
+    launch.focus()
+  })
+</script>

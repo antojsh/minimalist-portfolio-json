@@ -1,6 +1,7 @@
 ---
 import { getCollection, type CollectionEntry } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
+import PortfolioNav from "@/components/PortfolioNav.astro";
 import { formatPostDate } from "@/lib/blog";
 
 export async function getStaticPaths() {
@@ -19,7 +20,8 @@ const { post } = Astro.props;
 const { Content } = await post.render();
 ---
 
-<Layout title={`${post.data.title} | Blog de Antonio Sierra`}>
+<Layout title={`${post.data.title} | Blog de Antonio Sierra`} canvas={false}>
+    <PortfolioNav />
     <main>
         <a class="back" href="/blog">← Todos los artículos</a>
         <article>

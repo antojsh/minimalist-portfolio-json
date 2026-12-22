@@ -4,11 +4,11 @@
  */
 
 .tool {
-    --red: #c42a1a;
-    --red-ink: #a32113;
-    --red-soft: #f9e0d9;
-    --sheet: #fffdf9;
-    --board: #15191e;
+    --red: var(--accent);
+    --red-ink: var(--accent-ink);
+    --red-soft: var(--accent-soft);
+    --sheet: var(--surface);
+    --board: var(--panel);
     --amber: #fcd116;
     --gutter: clamp(16px, 4vw, 40px);
 
@@ -80,8 +80,8 @@
     width: 34px;
     height: 34px;
     border-radius: 10px;
-    background: var(--ink);
-    color: #fff;
+    background: var(--lavender);
+    color: var(--on-accent);
     font-family: var(--font-display);
     font-size: 0.8rem;
     font-weight: 800;
@@ -105,7 +105,7 @@
 }
 
 .tool .toc a:hover {
-    background: rgba(21, 25, 30, 0.06);
+    background: var(--panel);
     color: var(--ink);
 }
 
@@ -118,8 +118,8 @@
     max-width: 14ch;
     font-size: clamp(2.9rem, 1.4rem + 5.6vw, 6rem);
     font-weight: 800;
-    letter-spacing: -0.055em;
-    line-height: 0.9;
+    letter-spacing: -0.022em;
+    line-height: 1;
 }
 
 .tool h1 span {
@@ -149,7 +149,7 @@
 }
 
 /* Secciones */
-.tool > section:not(.hero, .workbench, .arena) {
+.tool > section:not(.hero, .workbench, .arena, .group) {
     margin-top: clamp(4.5rem, 10vw, 8rem);
     scroll-margin-top: 24px;
 }
@@ -157,7 +157,7 @@
 .tool h2 {
     font-size: clamp(2rem, 1.3rem + 2.4vw, 3.1rem);
     font-weight: 800;
-    letter-spacing: -0.045em;
+    letter-spacing: -0.02em;
     line-height: 1;
 }
 
@@ -254,7 +254,7 @@
 .tool .money:focus-within,
 .tool .input:focus {
     border-color: var(--ink);
-    box-shadow: 0 0 0 3px rgba(21, 25, 30, 0.12);
+    box-shadow: 0 0 0 3px rgba(182, 163, 255, 0.22);
 }
 
 .tool .money > span {
@@ -368,14 +368,14 @@
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: #fff;
+    background: var(--text);
     box-shadow: 0 1px 3px rgba(21, 25, 30, 0.25);
     transition: transform 200ms var(--ease-out);
     content: "";
 }
 
 .tool .switch input:checked + .track {
-    background: var(--ink);
+    background: var(--lavender);
 }
 
 .tool .switch input:checked + .track::after {
@@ -503,7 +503,8 @@
     border-radius: 999px;
     background: var(--red-soft);
     color: var(--red-ink);
-    font-size: 0.72rem;
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.85rem;
     font-weight: 700;
     vertical-align: 1px;
 }

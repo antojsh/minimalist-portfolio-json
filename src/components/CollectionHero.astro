@@ -1,0 +1,98 @@
+---
+import PortfolioNav from "./PortfolioNav.astro"
+
+interface Props {
+  image: "tools" | "blog"
+  title: string
+}
+const { image, title } = Astro.props
+---
+
+<header class="cover">
+  <img
+    src={`/${image}.webp`}
+    alt=""
+    class="no-print"
+    width="2060"
+    height="763"
+    fetchpriority="high"
+  />
+  <PortfolioNav />
+  <div class="intro">
+    <h1>{title}<span>.</span></h1>
+    <p><slot /></p>
+  </div>
+</header>
+
+<style>
+  @media screen {
+    .cover {
+      position: relative;
+      isolation: isolate;
+      background: #0b0921;
+    }
+    img {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 72% 60%;
+      mask-image: linear-gradient(#0001, #0005 15%, black 35%, black 80%, transparent);
+    }
+    .cover::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: linear-gradient(0deg, var(--background), transparent 30%);
+    }
+    .intro {
+      width: var(--page-width);
+      margin: auto;
+      padding-block: clamp(36px, 5.5vw, 108px) clamp(86px, 10vw, 190px);
+    }
+    h1 {
+      font-size: clamp(3.4rem, 6.4vw, 6.6rem);
+      line-height: 1;
+      letter-spacing: -0.024em;
+      font-weight: 800;
+    }
+    span {
+      color: var(--accent);
+    }
+    p {
+      font-size: clamp(1rem, 1.4vw, 1.2rem);
+      max-width: min(43%, 44ch);
+      margin-top: 20px;
+      color: var(--text);
+    }
+    @media (max-width: 1050px) {
+      img {
+        mask-image:
+          linear-gradient(#0001, #0005 15%, black 35%, black 80%, transparent),
+          linear-gradient(90deg, #0002 35%, black 65%);
+        mask-composite: intersect;
+      }
+    }
+    @media (max-width: 760px) {
+      img {
+        height: min(67vw, 360px);
+        object-position: 96% 50%;
+        top: auto;
+        mask-image: linear-gradient(transparent, black 30%, black 80%, transparent);
+      }
+      .intro {
+        padding-block: 28px min(64vw, 338px);
+      }
+      h1 {
+        font-size: clamp(2.6rem, 11.8vw, 4.8rem);
+      }
+      p {
+        max-width: 45ch;
+        margin-top: 16px;
+      }
+    }
+  }
+</style>

@@ -44,32 +44,46 @@ const jsonLd = [
 ];
 ---
 
-<Layout title={`Portafolio de ${name} - ${label}`} type="profile" jsonLd={jsonLd}>
+<Layout title={`Portafolio de ${name} - ${label}`} type="profile" jsonLd={jsonLd} canvas={false}>
     <main>
         <Hero />
-        <About />
-        <PersonalProjects />
-        <Experience />
-        <!-- <Education /> -->
-        <Projects />
-        <Skills />
-        <Contact />
+        <div class="content">
+            <PersonalProjects />
+            <Experience />
+            <Projects />
+            <About />
+            <Skills />
+            <Contact />
+            <footer class="no-print">
+                <a href="#inicio">Volver arriba ↑</a>
+                <KeyboardManager />
+            </footer>
+        </div>
     </main>
-
-    <KeyboardManager />
 </Layout>
 
 <style>
-    main {
-        width: min(1180px, 100%);
-        padding: clamp(1.25rem, 3vw, 2rem) clamp(1.25rem, 4vw, 3rem) 6rem;
-        margin: auto;
-    }
+    @media screen {
+        .content {
+            width: var(--page-width);
+            margin: auto;
+            padding-top: clamp(3.5rem, 7vw, 6rem);
+        }
 
-    @media print {
-        main {
-            width: 100%;
-            padding: 0;
+        footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding: 1.5rem 0 2.5rem;
+            border-top: 1px solid var(--line);
+            font-size: 0.9rem;
+        }
+
+        footer a:hover {
+            color: var(--accent);
         }
     }
+
 </style>

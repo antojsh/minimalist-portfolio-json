@@ -6,258 +6,212 @@ import { formatDuration } from "@/lib/cv"
 ---
 
 <Section id="experiencia" title="Experiencia laboral">
+  <figure class="journey no-print">
+    <img src="/rail.webp" alt="" width="2098" height="749" loading="lazy" />
+  </figure>
   <ol class="timeline">
     {
-      work.map(
-        ({ name, startDate, endDate, position, summary, highlights }) => {
-          const isCurrent = endDate == null
-          const period = `${startDate.slice(0, 4)} — ${
-            endDate == null ? "Hoy" : endDate.slice(0, 4)
-          }`
+      work.map(({ name, startDate, endDate, position, summary, highlights }) => {
+        const isCurrent = endDate == null
+        const period = `${startDate.slice(0, 4)} — ${
+          endDate == null ? "Hoy" : endDate.slice(0, 4)
+        }`
 
-          return (
-            <li class:list={{ current: isCurrent }}>
-              <div class="when">
-                <time datetime={startDate}>{period}</time>
-                <span>{formatDuration(startDate, endDate)}</span>
-              </div>
+        return (
+          <li>
+            <div class="when">
+              <time datetime={startDate}>{period}</time>
+              <span>{formatDuration(startDate, endDate)}</span>
+            </div>
 
-              <div class="rail" aria-hidden="true">
-                <span class="node" />
-              </div>
-
-              <article>
-                <header>
-                  <h3>{name}</h3>
-                  {isCurrent && <span class="badge">Actual</span>}
-                </header>
-                <p class="role">{position}</p>
-                <p>{summary}</p>
-                <ul class="tags">
-                  {highlights.map((highlight) => (
-                    <li>{highlight}</li>
-                  ))}
-                </ul>
-              </article>
-            </li>
-          )
-        }
-      )
+            <article>
+              <header>
+                <h3>{name}</h3>
+                {isCurrent && <span class="badge">Actual</span>}
+              </header>
+              <p class="role">{position}</p>
+              <p class="summary">{summary}</p>
+              <ul class="tags">
+                {highlights.map((highlight) => (
+                  <li>{highlight}</li>
+                ))}
+              </ul>
+            </article>
+          </li>
+        )
+      })
     }
   </ol>
 </Section>
 
 <style>
-  .timeline > li {
-    display: grid;
-    grid-template-areas: "when rail content";
-    grid-template-columns: 170px 44px minmax(0, 1fr);
-  }
-
-  .when {
-    grid-area: when;
-    padding-top: 24px;
-    text-align: right;
-  }
-
-  time {
-    display: block;
-    color: var(--ink);
-    font-family: var(--font-mono);
-    font-size: 0.88rem;
-    font-weight: 600;
-  }
-
-  .when span {
-    display: block;
-    margin-top: 6px;
-    color: var(--muted);
-    font-size: 0.85rem;
-  }
-
-  .rail {
-    position: relative;
-    grid-area: rail;
-  }
-
-  .rail::before {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 2px;
-    background: var(--line);
-    transform: translateX(-50%);
-    content: "";
-  }
-
-  li:first-child > .rail::before {
-    top: 30px;
-  }
-
-  li:last-child > .rail::before {
-    bottom: auto;
-    height: 30px;
-  }
-
-  .node {
-    position: absolute;
-    top: 25px;
-    left: 50%;
-    width: 14px;
-    height: 14px;
-    border: 2px solid var(--line-strong);
-    border-radius: 50%;
-    background: var(--background);
-    transform: translateX(-50%);
-  }
-
-  .current .node {
-    border-color: var(--accent);
-    background: var(--accent);
-    box-shadow: 0 0 0 5px var(--accent-soft);
-  }
-
-  article {
-    grid-area: content;
-    padding: 18px 0 48px;
-  }
-
-  .current article {
-    margin-bottom: 36px;
-    padding: 20px clamp(20px, 3vw, 32px) 28px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    box-shadow: var(--shadow-lg);
-  }
-
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-  }
-
-  h3 {
-    font-size: clamp(1.5rem, 2.6vw, 1.9rem);
-    font-weight: 700;
-    letter-spacing: -0.04em;
-  }
-
-  .badge {
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    color: var(--accent-ink);
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  .role {
-    margin: 4px 0 14px;
-    color: var(--accent-ink);
-    font-size: 1rem;
-    font-weight: 600;
-  }
-
-  article p:not(.role) {
-    max-width: 72ch;
-  }
-
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 18px;
-  }
-
-  .tags li {
-    padding: 6px 11px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--text-soft);
-    font-size: 0.8rem;
-    font-weight: 500;
-  }
-
-  .current .tags li {
-    background: var(--background);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .current .node {
-      animation: node-glow 2.4s ease-in-out infinite;
+  @media screen {
+    .journey {
+      position: relative;
+      margin: 0 calc((100% - 100vw) / 2);
+      overflow: hidden;
+      height: clamp(260px, 30vw, 560px);
+      mask-image: linear-gradient(transparent, black 22%, black 72%, transparent);
     }
-  }
-
-  @keyframes node-glow {
-    50% {
-      box-shadow: 0 0 0 9px rgba(226, 88, 58, 0.12);
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 59%;
     }
-  }
-
-  @media (max-width: 680px) {
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: view()) {
+        img {
+          position: relative;
+          height: 110%;
+          top: -5%;
+          animation: ride linear both;
+          animation-timeline: view();
+        }
+        :global(main:has(#inicio.paused)) img { animation: none; }
+        @keyframes ride {
+          from {
+            transform: translateY(-4%);
+          }
+          to {
+            transform: translateY(4%);
+          }
+        }
+      }
+    }
+    .timeline {
+      position: relative;
+      margin-top: 24px;
+    }
     .timeline > li {
-      grid-template-areas:
-        "rail when"
-        "rail content";
-      grid-template-columns: 30px minmax(0, 1fr);
+      display: grid;
+      grid-template-columns: 19% 1fr;
+      gap: 28px;
     }
-
-    .rail::before {
-      left: 7px;
-    }
-
-    .node {
-      top: 23px;
-      left: 7px;
-    }
-
-    li:first-child > .rail::before {
-      top: 28px;
-    }
-
     .when {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 4px 10px;
-      padding-top: 20px;
-      text-align: left;
+      padding-top: 4px;
     }
-
+    .when time {
+      display: block;
+      color: var(--lavender);
+      font: 500 clamp(1.15rem, 1.75vw, 1.45rem) var(--font-pixel);
+      margin-bottom: 6px;
+    }
     .when span {
-      margin-top: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
     }
-
     article {
-      padding-top: 10px;
+      position: relative;
+      padding: 0 0 54px clamp(32px, 4.5vw, 70px);
+      border-left: 3px solid var(--line-strong);
     }
-
-    .current article {
-      margin-top: 8px;
-      padding: 18px 20px 22px;
+    li:last-child article {
+      border-color: transparent;
+      padding-bottom: 0;
+    }
+    article::before {
+      content: "";
+      position: absolute;
+      left: -10px;
+      top: 10px;
+      width: 17px;
+      height: 17px;
+      background: var(--background);
+      border: 4px solid var(--lavender);
+      box-shadow: 0 0 0 6px var(--background);
+    }
+    li:first-child article::before {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow:
+        0 0 0 6px var(--accent-soft),
+        0 0 25px #ff906490;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    h3 {
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+    .badge {
+      font: 500 1rem var(--font-pixel);
+      color: var(--accent);
+    }
+    .role {
+      color: var(--text);
+      font-weight: 600;
+      margin: 8px 0 14px;
+    }
+    .summary {
+      max-width: 72ch;
+    }
+    .tags {
+      margin-top: 18px;
+      display: flex;
+      gap: 12px 28px;
+      flex-wrap: wrap;
+    }
+    .tags li {
+      color: var(--lavender);
+      font-size: 0.86rem;
+    }
+    .tags li::before {
+      content: "#";
+      opacity: 0.6;
+    }
+    @media (max-width: 740px) {
+      .timeline > li {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        border-left: 2px solid var(--line-strong);
+        padding-left: 24px;
+      }
+      .timeline > li:last-child {
+        border-color: transparent;
+      }
+      .when {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 0 14px;
+        padding: 0;
+      }
+      article {
+        border: none;
+        padding-left: 0;
+        padding-bottom: 42px;
+      }
+      article::before {
+        left: -33px;
+        top: -37px;
+      }
+      .when span {
+        font-size: 0.78rem;
+      }
     }
   }
-
   @media print {
     .timeline > li {
-      grid-template-columns: 120px 32px minmax(0, 1fr);
-    }
-
-    article {
-      padding-bottom: 22px;
       break-inside: avoid;
+      padding-bottom: 14px;
     }
-
-    .current article {
-      margin-bottom: 18px;
-      box-shadow: none;
+    header,
+    .when {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .role {
+      font-weight: 600;
+    }
+    .tags {
+      display: none;
     }
   }
 </style>

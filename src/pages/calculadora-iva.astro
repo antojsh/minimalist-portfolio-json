@@ -283,7 +283,7 @@ const jsonLd = toolJsonLd({ site, path, title, description, name: "Calculadora d
     .rate input:checked + span {
         border-color: var(--ink);
         background: var(--ink);
-        color: #fff;
+        color: var(--on-accent);
     }
 
     .rate input:focus-visible + span {
@@ -308,12 +308,13 @@ const jsonLd = toolJsonLd({ site, path, title, description, name: "Calculadora d
         font-family: var(--font-mono);
         -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%;
         mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%;
+        color: #242039;
     }
 
     .ticket-head {
         padding-bottom: 14px;
         border-bottom: 2px dashed var(--line-strong);
-        color: var(--ink);
+        color: #514965;
         font-size: 0.85rem;
         font-weight: 600;
         letter-spacing: 0.14em;
@@ -331,12 +332,12 @@ const jsonLd = toolJsonLd({ site, path, title, description, name: "Calculadora d
         display: flex;
         justify-content: space-between;
         gap: 12px;
-        color: var(--text-soft);
+        color: #514965;
     }
 
     .ticket-lines dd {
         margin: 0;
-        color: var(--ink);
+        color: #242039;
         font-weight: 600;
     }
 
@@ -348,12 +349,12 @@ const jsonLd = toolJsonLd({ site, path, title, description, name: "Calculadora d
         margin-top: 18px;
         padding-top: 14px;
         border-top: 2px dashed var(--line-strong);
-        color: var(--ink);
+        color: #514965;
         font-weight: 600;
     }
 
     .ticket-total b {
-        color: var(--red);
+        color: #a33b24;
         font-family: var(--font-display);
         font-size: clamp(2.2rem, 1.8rem + 1.6vw, 3rem);
         font-variant-numeric: tabular-nums;
@@ -362,7 +363,7 @@ const jsonLd = toolJsonLd({ site, path, title, description, name: "Calculadora d
 
     .ticket-note {
         margin-top: 8px;
-        color: var(--muted);
+        color: #514965;
         font-size: 0.82rem;
         text-align: right;
     }
@@ -374,7 +375,7 @@ const jsonLd = toolJsonLd({ site, path, title, description, name: "Calculadora d
         border: 1px solid var(--line-strong);
         border-radius: 10px;
         background: transparent;
-        color: var(--ink);
+        color: #242039;
         font: inherit;
         font-family: var(--font-body);
         font-weight: 600;

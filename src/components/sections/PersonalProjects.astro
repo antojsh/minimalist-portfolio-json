@@ -4,49 +4,41 @@ import { personalProjects } from "@cv"
 import { getHostname } from "@/lib/cv"
 
 const colors: Record<string, string> = {
-  amber: "#ffc576",
-  violet: "#b7a0ff",
-  green: "#7ce9bc",
+  amber: "#ffcd60",
+  violet: "#bca6ff",
+  green: "#80e9c1",
 }
 ---
 
 <Section id="proyectos-personales" title="Proyectos personales">
-  <div class="showcase">
+  <div class="collection">
     {
       personalProjects.map((project, index) => (
         <article
           id={`project-${index}`}
-          style={`--tint:${colors[project.accent] ?? "var(--accent)"}`}
+          style={`--paper:${colors[project.accent] ?? "var(--accent)"}`}
         >
-          <div class="preview no-print">
-            <div class="bar" aria-hidden="true">
-              <i />
-              {getHostname(project.url)}
-              <span>&lt;/&gt;</span>
+          <div class="ticket">
+            <div class="serial no-print" aria-hidden="true">
+              Nº {String(index + 1).padStart(2, "0")}
             </div>
-            <img
-              src={project.image}
-              alt={`Vista de ${project.name}`}
-              width="1600"
-              height="1000"
-              loading="lazy"
-            />
-          </div>
-          <div class="detail">
-            <p class="kind">
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              {project.kind}
-            </p>
             <h3>{project.name}</h3>
-            <p>{project.description}</p>
-            <ul>
-              {project.highlights.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-            <a href={project.url} target="_blank" rel="noopener noreferrer">
-              Visitar {project.name} <span aria-hidden="true">↗</span>
-            </a>
+            <div class="art no-print">
+              <img src={project.artwork} width="768" height="768" loading="lazy" alt="" />
+            </div>
+            <p class="kind no-print">{project.kind}</p>
+            <p class="summary">{project.description}</p>
+            <div class="stub no-print">
+              <a
+                class="visit"
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Visitar ${project.name}`}
+              >
+                Visitar <span aria-hidden="true">↗</span>
+              </a>
+            </div>
             <p class="print">{getHostname(project.url)}</p>
           </div>
         </article>
@@ -55,172 +47,205 @@ const colors: Record<string, string> = {
   </div>
 </Section>
 
+<script>
+  const motion = matchMedia("(prefers-reduced-motion: no-preference) and (pointer: fine)")
+  const hero = document.getElementById("inicio")
+  for (const project of document.querySelectorAll<HTMLElement>("#proyectos-personales article")) {
+    const ticket = project.querySelector<HTMLElement>(".ticket")!
+    project.addEventListener("pointermove", (event) => {
+      if (!motion.matches || event.pointerType === "touch" || hero?.classList.contains("paused")) return
+      const rect = project.getBoundingClientRect()
+      ticket.classList.add("tilting")
+      ticket.style.setProperty("--x", String((event.clientX - rect.left) / rect.width - 0.5))
+      ticket.style.setProperty("--y", String((event.clientY - rect.top) / rect.height - 0.5))
+    })
+    project.addEventListener("pointerleave", () => {
+      ticket.classList.remove("tilting")
+      ticket.style.removeProperty("--x")
+      ticket.style.removeProperty("--y")
+    })
+  }
+</script>
+
 <style>
   @media screen {
-    article {
+    .collection {
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      align-items: center;
-      gap: clamp(28px, 5vw, 72px);
-      padding: clamp(28px, 4.5vw, 68px) 0;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(20px, 2.4vw, 36px);
+      padding: 24px 0;
+    }
+    article {
+      --angle: 0deg;
+      --print: #191629;
+      scroll-margin-top: 3rem;
+      display: grid;
+      perspective: 1000px;
+    }
+    article:first-child { --angle: -2.5deg; }
+    article:last-child { --angle: 2.5deg; }
+    .ticket {
+      --pad: clamp(18px, 2vw, 28px);
+      display: flex;
+      flex-direction: column;
       position: relative;
       isolation: isolate;
+      padding: var(--pad) var(--pad) 0;
+      color: var(--print);
+      background: var(--paper);
+      border-radius: 22px;
+      transform: rotate(var(--angle));
+      mask-image:
+        radial-gradient(circle at 0 calc(100% - 84px), transparent 10px, black 11px),
+        radial-gradient(circle at 100% calc(100% - 84px), transparent 10px, black 11px);
+      mask-composite: intersect;
     }
-    article:first-child {
-      padding-top: 6px;
-    }
-    article:last-child {
-      padding-bottom: 6px;
-    }
-    article + article {
-      border-top: 1px solid var(--line);
-    }
-    article:nth-child(even) {
-      grid-template-columns: 1fr 1.35fr;
-    }
-    article:nth-child(even) .preview {
-      grid-area: 1 / 2;
-    }
-    article:nth-child(even)::before {
-      inset: 0 max(-7%, -18px) 0 30%;
-    }
-    article::before {
+    .ticket::before {
       content: "";
       position: absolute;
-      inset: 0 30% 0 max(-7%, -18px);
+      inset: 0;
       z-index: -1;
       background:
-        radial-gradient(var(--tint) 1px, transparent 1px) 0 0 / 16px 16px,
-        radial-gradient(ellipse, var(--tint), transparent 68%);
-      mask-image: radial-gradient(ellipse, black 35%, transparent 72%);
-      opacity: 0.24;
+        radial-gradient(ellipse closest-side, #fff9, transparent 98%),
+        radial-gradient(#15102d30 0.8px, transparent 1px) 0 0 / 6px 6px;
+      mask-image: linear-gradient(transparent 8%, black 34%, black 52%, transparent 66%);
     }
-    .preview {
-      background: #17152d;
-      border: 1px solid color-mix(in srgb, var(--tint) 50%, var(--line));
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow:
-        0 8px var(--background),
-        0 9px color-mix(in srgb, var(--tint) 55%, transparent),
-        0 32px 65px #03010e80;
-    }
-    .bar {
+    .serial {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      padding: 14px 18px;
-      color: var(--text-soft);
-      font: 0.82rem var(--font-mono);
+      align-items: center;
+      font: 700 0.85rem var(--font-mono);
+      letter-spacing: 0.06em;
     }
-    .bar i {
-      width: 9px;
-      height: 9px;
-      background: var(--accent);
-      box-shadow:
-        15px 0 #ffc774,
-        30px 0 #7ce9bc;
+    .serial::after {
+      content: "";
+      width: 72px;
+      height: 18px;
+      background: repeating-linear-gradient(
+        90deg,
+        currentColor 0 2px, transparent 2px 4px,
+        currentColor 4px 5px, transparent 5px 7px,
+        currentColor 7px 11px, transparent 11px 13px
+      );
     }
-    .bar span {
-      font-size: 1.1rem;
-      color: var(--tint);
+    .ticket h3 {
+      color: inherit;
+      font-size: clamp(3rem, 5.6vw, 4.8rem);
+      letter-spacing: -0.04em;
+      font-weight: 800;
+      line-height: 1;
+      margin-top: 10px;
     }
-    img {
+    .art {
+      display: grid;
+      place-items: center;
+      margin: -6px 0 14px;
+    }
+    .art img {
       display: block;
-      width: 100%;
+      width: 84%;
       height: auto;
-      aspect-ratio: 16 / 10;
-      object-fit: cover;
+      filter: drop-shadow(0 14px 9px #37152a38);
     }
-    .kind span {
-      padding: 4px 7px;
-      margin-right: 12px;
-      background: color-mix(in srgb, var(--tint) 14%, transparent);
-      border-radius: 4px;
+    .ticket p {
+      color: inherit;
+      line-height: 1.5;
     }
     .kind {
-      color: var(--tint);
-      font: 500 clamp(1rem, 1.6vw, 1.2rem) var(--font-pixel);
-    }
-    h3 {
-      font-size: clamp(3rem, 5vw, 5rem);
+      font-size: clamp(1rem, 1.35vw, 1.15rem);
+      font-weight: 750;
       letter-spacing: -0.025em;
-      margin: 10px 0 16px;
-      line-height: 1;
     }
-    .detail > p:not(.kind) {
-      font-size: 1.08rem;
+    .summary {
+      margin: 8px 0 24px;
+      font-size: 0.97rem;
     }
-    ul {
-      margin: 24px 0;
+    .stub {
       display: grid;
-      gap: 10px;
-      font-size: 0.94rem;
+      place-items: center;
+      margin-top: auto;
+      height: 84px;
+      border-top: 2px dashed #19162960;
     }
-    li {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-    }
-    li::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      background: var(--tint);
-      flex-shrink: 0;
-    }
-    a {
+    .visit {
       display: inline-flex;
       align-items: center;
-      gap: 16px;
-      font-size: 0.95rem;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 24px;
+      border-radius: 50px;
+      background: var(--print);
+      color: white;
+      font-size: 0.9rem;
       font-weight: 700;
-      padding: 13px 20px;
-      border-radius: 10px;
-      color: var(--on-accent);
-      background: var(--tint);
     }
-    a:hover {
-      background: var(--ink);
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .preview {
-        transition: transform 0.45s var(--ease-out);
-      }
-      article:hover .preview {
-        transform: translateY(-6px);
-      }
-    }
-    @media (max-width: 800px) {
-      article,
-      article:nth-child(even) {
+    .visit span { font-size: 1.25rem; }
+    .visit:hover { background: #423657; }
+    .visit:focus-visible { outline-color: var(--print); }
+
+    @media (max-width: 1000px) {
+      .collection {
         grid-template-columns: 1fr;
-        gap: 42px;
-        padding-block: 36px;
+        max-width: 440px;
+        margin: auto;
+        gap: 32px;
+        padding: 6px 0;
       }
-      article:nth-child(even) .preview {
-        grid-area: auto;
+      .ticket { transform: none; }
+      .ticket h3 { font-size: clamp(3rem, 15vw, 4rem); }
+      .art img { max-width: 248px; }
+    }
+    @media (min-width: 600px) and (max-width: 1000px) {
+      .collection { max-width: 760px; }
+      .ticket {
+        display: grid;
+        grid-template-columns: 38% 1fr;
+        grid-template-rows: auto auto auto 1fr 84px;
+        padding-inline: 24px;
       }
-      .bar {
-        padding: 9px 14px;
+      .serial, .stub { grid-column: 1 / -1; }
+      .ticket::before {
+        mask-image: radial-gradient(ellipse 34% 50% at 16% 36%, black 30%, transparent);
       }
-      .kind {
-        display: flex;
-        align-items: center;
+      .art {
+        grid-area: 2 / 1 / 5 / 2;
+        margin: 0 16px 12px 0;
+      }
+      .art img { width: 100%; }
+      .ticket h3 {
+        font-size: clamp(3rem, 7vw, 4rem);
+        margin-bottom: 12px;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+      .ticket {
+        transition: transform 220ms var(--ease-out);
+      }
+      .art img {
+        transition: transform 320ms var(--ease-out);
+      }
+      .ticket.tilting {
+        transform: translateY(-8px) rotateX(calc(var(--y) * -10deg)) rotateY(calc(var(--x) * 12deg));
+      }
+      .ticket.tilting::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(115deg, transparent 24%, #ffffff40, transparent 65%)
+          calc(50% + var(--x) * 100%) 0 / 200% 100%;
+        mask-image: linear-gradient(transparent, black 30%, black 50%, transparent 72%);
+      }
+      .tilting .art img {
+        transform: translate(calc(var(--x) * 18px), calc(var(--y) * 12px)) scale(1.06);
       }
     }
   }
-
   @media print {
     article {
-      display: block;
       break-inside: avoid;
       margin: 12px 0;
-    }
-    .kind,
-    ul,
-    a {
-      display: none;
     }
   }
 </style>

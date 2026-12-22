@@ -356,6 +356,7 @@
       ],
       "url": "https://mivoz.antojsh.dev/",
       "image": "/projects/mivoz-cover.webp",
+      "artwork": "/projects/mi-voz-3d.webp",
       "accent": "amber"
     },
     {
@@ -369,6 +370,7 @@
       ],
       "url": "https://yulia.com.co",
       "image": "/projects/yulia-dashboard.webp",
+      "artwork": "/projects/yulia-3d.webp",
       "accent": "violet"
     },
     {
@@ -382,6 +384,7 @@
       ],
       "url": "https://menuco.co",
       "image": "/projects/menuco-og.png",
+      "artwork": "/projects/menuco-3d.webp",
       "accent": "green"
     }
   ]

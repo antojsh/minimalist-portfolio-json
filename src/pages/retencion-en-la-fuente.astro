@@ -4,14 +4,19 @@ import "@/styles/tools.css";
 import Topbar from "@/components/tool/Topbar.astro";
 import Faq from "@/components/tool/Faq.astro";
 import Colophon from "@/components/tool/Colophon.astro";
-import { CONCEPTS, RETENCION_REVIEW, TABLE_383, salaryThreshold, salaryWithholding } from "@/lib/retencion";
+import { CONCEPTS, RETENCION_REVIEW, TABLE_383, TABLE_383_2027, salaryThreshold, salaryWithholding } from "@/lib/retencion";
 import { formatCOP, formatNumber, getUvt } from "@/lib/uvt";
 import { longDate, toolJsonLd } from "@/lib/seo";
 
 const DECREE_URL = "https://normograma.dian.gov.co/dian/compilacion/docs/decreto_0572_2025.htm";
-const YEAR = Number(RETENCION_REVIEW.slice(0, 4));
+const LEY_2646_URL = "https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=195510";
+const UVT_2027_URL = "https://www.dian.gov.co/normatividad/Normatividad/Resolucion-000045-23-12-2026.pdf#page=2";
+const YEAR = 2026;
+const NEXT_YEAR = 2027;
 const uvt = getUvt(YEAR);
+const uvtNext = getUvt(NEXT_YEAR);
 const threshold = salaryThreshold(uvt.value, YEAR);
+const thresholdNext = salaryThreshold(uvtNext.value, NEXT_YEAR);
 const example = salaryWithholding({ salary: 10_000_000, uvt: uvt.value, year: YEAR });
 const groups = [...new Set(CONCEPTS.map(({ group }) => group))];
 const services = CONCEPTS.find(({ key }) => key === "servicios")!;
@@ -22,11 +27,15 @@ const salaryRows = [threshold, 8_000_000, 10_000_000, 12_000_000, 15_000_000, 20
     salary,
     ...salaryWithholding({ salary, uvt: uvt.value, year: YEAR }),
 }));
+const salaryRowsNext = [thresholdNext, 6_000_000, 8_000_000, 10_000_000, 12_000_000, 15_000_000, 20_000_000, 30_000_000].map((salary) => ({
+    salary,
+    ...salaryWithholding({ salary, uvt: uvtNext.value, year: NEXT_YEAR }),
+}));
 
 const faqs = [
     {
-        question: `¿Desde qué salario hay retención en la fuente en ${YEAR}?`,
-        answer: `La retención empieza cuando el ingreso laboral gravado del mes pasa de 95 UVT (${formatCOP(95 * uvt.value)}). Sin deducciones, eso pasa con un salario de unos ${formatCOP(threshold)} al mes, porque antes se restan salud, pensión y la renta exenta del 25 %.`,
+        question: `¿Desde qué salario hay retención en la fuente en ${YEAR} y ${NEXT_YEAR}?`,
+        answer: `En ${YEAR}, la retención empieza cuando el ingreso laboral gravado del mes pasa de 95 UVT (${formatCOP(95 * uvt.value)}), que sin deducciones equivale a un salario de unos ${formatCOP(threshold)}. Desde el 1 de enero de ${NEXT_YEAR} (Ley 2646 de 2026, art. 53), el umbral baja a 65 UVT (${formatCOP(65 * uvtNext.value)} de base gravable mensual, no salario bruto), unos ${formatCOP(thresholdNext)} de salario mensual sin deducciones. La Fuerza Pública conserva el umbral de 95 UVT.`,
     },
     {
         question: "¿Cómo se calcula la retención en la fuente por salarios?",
@@ -60,8 +69,8 @@ const faqs = [
 
 const site = Astro.site?.href ?? "/";
 const path = "/retencion-en-la-fuente";
-const title = `Calculadora de retención en la fuente ${YEAR}: salarios, servicios y compras`;
-const description = `Calcula la retención en la fuente de un salario con la depuración del art. 383, o la de servicios, compras, honorarios y arriendos con las tarifas del Decreto 572. UVT ${YEAR}: ${formatCOP(uvt.value)}.`;
+const title = `Calculadora de retención en la fuente ${YEAR} y ${NEXT_YEAR}: salarios, servicios y compras`;
+const description = `Calcula la retención en la fuente de un salario en ${YEAR} (95 UVT) o ${NEXT_YEAR} (65 UVT con la Ley 2646, art. 53), y la de servicios, compras, honorarios y arriendos. UVT ${YEAR}: ${formatCOP(uvt.value)}; UVT ${NEXT_YEAR}: ${formatCOP(uvtNext.value)}.`;
 const ogPath = "/og/retencion-en-la-fuente.png";
 const jsonLd = toolJsonLd({ site, path, title, description, name: "Calculadora de retención en la fuente", crumb: "Retención en la fuente", review: RETENCION_REVIEW, image: ogPath, faqs });
 ---
@@ -81,16 +90,18 @@ const jsonLd = toolJsonLd({ site, path, title, description, name: "Calculadora d
         />
 
         <section class="hero">
-            <h1>Retención en la fuente <span>{YEAR}</span></h1>
+            <h1>Retención en la fuente <span>{YEAR} / {NEXT_YEAR}</span></h1>
             <p class="lead">
-                Para empleados, contadores y quien paga facturas. En salarios, la retención empieza cuando el ingreso
-                gravado pasa de <strong>95 UVT ({formatCOP(95 * uvt.value)})</strong>, que sin deducciones es un salario de
-                unos <strong>{formatCOP(threshold)}</strong>. En servicios se retiene desde {formatCOP(2 * uvt.value)} y en
-                compras desde {formatCOP(10 * uvt.value)}.
+                Para empleados, contadores y quien paga facturas. En {YEAR}, la retención por salarios empieza desde
+                <strong>95 UVT ({formatCOP(95 * uvt.value)})</strong> de base gravable mensual (unos <strong>{formatCOP(threshold)}</strong>
+                de salario sin deducciones). Desde el 1 de enero de {NEXT_YEAR}, la <a href={LEY_2646_URL} rel="noopener">Ley 2646 (art. 53)</a>
+                baja el umbral a <strong>65 UVT ({formatCOP(65 * uvtNext.value)} de base gravable mensual, no salario bruto)</strong>, unos
+                <strong>{formatCOP(thresholdNext)}</strong> de salario sin deducciones.
             </p>
             <p class="updated">
-                Actualizado el <time datetime={RETENCION_REVIEW}>{longDate(RETENCION_REVIEW)}</time> · UVT {YEAR}:
-                {formatCOP(uvt.value)} · Art. 383 del E.T. y <a href={DECREE_URL} rel="noopener">Decreto 572 de 2025</a>
+                Actualizado el <time datetime={RETENCION_REVIEW}>{longDate(RETENCION_REVIEW)}</time> · UVT {YEAR}: {formatCOP(uvt.value)} · UVT {NEXT_YEAR}:{" "}
+                <a href={UVT_2027_URL} rel="noopener">{formatCOP(uvtNext.value)}</a> · <a href={LEY_2646_URL} rel="noopener">Ley 2646 de 2026 (art. 53)</a> y{" "}
+                <a href={DECREE_URL} rel="noopener">Decreto 572 de 2025</a>
             </p>
         </section>
 
@@ -98,6 +109,14 @@ const jsonLd = toolJsonLd({ site, path, title, description, name: "Calculadora d
             <h2 id="calculadora-titulo" class="sr-only">Calcula la retención en la fuente</h2>
 
             <div class="form">
+                <div class="field">
+                    <label for="anio-retencion">Año de cálculo</label>
+                    <select class="input" id="anio-retencion" name="anio" data-year-select>
+                        <option value={YEAR} data-uvt={uvt.value} selected>{YEAR} · UVT {formatCOP(uvt.value)} (95 UVT, vigente hasta 31 dic)</option>
+                        <option value={NEXT_YEAR} data-uvt={uvtNext.value}>{NEXT_YEAR} · UVT {formatCOP(uvtNext.value)} (65 UVT, Ley 2646 art. 53)</option>
+                    </select>
+                </div>
+
                 <div class="tabs" role="tablist" aria-label="Tipo de pago">
                     <button type="button" role="tab" id="tab-salario" aria-controls="panel-salario" aria-selected="true" data-tab="salario">Salario</button>
                     <button type="button" role="tab" id="tab-terceros" aria-controls="panel-terceros" aria-selected="false" tabindex="-1" data-tab="terceros">Servicios, compras y honorarios</button>
@@ -212,14 +231,14 @@ const jsonLd = toolJsonLd({ site, path, title, description, name: "Calculadora d
 
         <section id="tabla-383" aria-labelledby="tabla-titulo">
             <header class="head">
-                <h2 id="tabla-titulo">Tabla de retención por salarios {YEAR}</h2>
-                <p>Artículo 383 del Estatuto Tributario, con la UVT de {formatCOP(uvt.value)}. Se aplica sobre la base gravable mensual.</p>
+                <h2 id="tabla-titulo">Tabla de retención por salarios {YEAR} y {NEXT_YEAR}</h2>
+                <p>Artículo 383 del Estatuto Tributario, sobre la base gravable mensual. Selecciona el año en la calculadora para comparar las reglas de {YEAR} (95 UVT) y {NEXT_YEAR} (65 UVT, Ley 2646 art. 53; la Fuerza Pública conserva 95 UVT).</p>
             </header>
-            <div class="table-wrap">
+            <div class="table-wrap" data-table-year={YEAR}>
                 <table class="amounts">
                     <thead>
                         <tr>
-                            <th scope="col">Base gravable mensual</th>
+                            <th scope="col">Base gravable mensual ({YEAR} · UVT {formatCOP(uvt.value)})</th>
                             <th scope="col" class="num">Tarifa marginal</th>
                             <th scope="col">Retención</th>
                         </tr>
@@ -227,7 +246,7 @@ const jsonLd = toolJsonLd({ site, path, title, description, name: "Calculadora d
                     <tbody>
                         {
                             TABLE_383.map(({ from, to, rate, plus }) => (
-                                <tr data-row={from}>
+                                <tr data-row={from} data-row-year={YEAR}>
                                     <th scope="row">
                                         {Number.isFinite(to) ? `Más de ${formatNumber(from)} hasta ${formatNumber(to)} UVT` : `Más de ${formatNumber(from)} UVT`}
                                         <small>
@@ -242,14 +261,41 @@ const jsonLd = toolJsonLd({ site, path, title, description, name: "Calculadora d
                     </tbody>
                 </table>
             </div>
-
-            <h3 class="subhead">Retención aproximada según el salario</h3>
-            <p class="hint">Sin deducciones ni aportes voluntarios; solo salud, pensión, solidaridad y la renta exenta del 25 %.</p>
-            <div class="table-wrap">
+            <div class="table-wrap" data-table-year={NEXT_YEAR} hidden>
                 <table class="amounts">
                     <thead>
                         <tr>
-                            <th scope="col">Salario</th>
+                            <th scope="col">Base gravable mensual ({NEXT_YEAR} · UVT {formatCOP(uvtNext.value)})</th>
+                            <th scope="col" class="num">Tarifa marginal</th>
+                            <th scope="col">Retención</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {
+                            TABLE_383_2027.map(({ from, to, rate, plus }) => (
+                                <tr data-row={from} data-row-year={NEXT_YEAR}>
+                                    <th scope="row">
+                                        {Number.isFinite(to) ? `Más de ${formatNumber(from)} hasta ${formatNumber(to)} UVT` : `Más de ${formatNumber(from)} UVT`}
+                                        <small>
+                                            {from ? `Desde ${formatCOP(from * uvtNext.value)}` : `Hasta ${formatCOP(to * uvtNext.value)}`}
+                                        </small>
+                                    </th>
+                                    <td class="num">{pct(rate)}</td>
+                                    <td>{rate ? `(Base en UVT − ${formatNumber(from)}) × ${pct(rate)}${plus ? ` + ${plus} UVT` : ""}` : "No hay retención"}</td>
+                                </tr>
+                            ))
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 class="subhead">Retención aproximada según el salario</h3>
+            <p class="hint">Sin deducciones ni aportes voluntarios; solo salud, pensión, solidaridad y la renta exenta del 25 %.</p>
+            <div class="table-wrap" data-table-year={YEAR}>
+                <table class="amounts">
+                    <thead>
+                        <tr>
+                            <th scope="col">Salario ({YEAR})</th>
                             <th scope="col" class="num">Base gravable</th>
                             <th scope="col" class="num">Retención</th>
                         </tr>
@@ -257,6 +303,28 @@ const jsonLd = toolJsonLd({ site, path, title, description, name: "Calculadora d
                     <tbody>
                         {
                             salaryRows.map(({ salary, base, withholding }) => (
+                                <tr>
+                                    <th scope="row">{formatCOP(salary)}</th>
+                                    <td class="num">{formatCOP(Math.round(base))}</td>
+                                    <td class="num strong">{formatCOP(withholding)}</td>
+                                </tr>
+                            ))
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="table-wrap" data-table-year={NEXT_YEAR} hidden>
+                <table class="amounts">
+                    <thead>
+                        <tr>
+                            <th scope="col">Salario ({NEXT_YEAR} · Ley 2646)</th>
+                            <th scope="col" class="num">Base gravable</th>
+                            <th scope="col" class="num">Retención</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {
+                            salaryRowsNext.map(({ salary, base, withholding }) => (
                                 <tr>
                                     <th scope="row">{formatCOP(salary)}</th>
                                     <td class="num">{formatCOP(Math.round(base))}</td>
@@ -314,7 +382,13 @@ const jsonLd = toolJsonLd({ site, path, title, description, name: "Calculadora d
         <Faq faqs={faqs} subject="Retención en la fuente" />
 
         <Colophon
-            sources={[{ label: "Estatuto Tributario (arts. 206, 336, 383, 387)" }, { href: DECREE_URL, label: "Decreto 572 de 2025" }, { label: uvt.resolution }]}
+            sources={[
+                { label: "Estatuto Tributario (arts. 206, 336, 383, 387)" },
+                { href: LEY_2646_URL, label: "Ley 2646 de 2026 (art. 53)" },
+                { href: DECREE_URL, label: "Decreto 572 de 2025" },
+                { href: UVT_2027_URL, label: uvtNext.resolution },
+                { label: uvt.resolution },
+            ]}
             related={[
                 { href: "/uvt", label: "UVT y conversor" },
                 { href: "/declarar-renta", label: "¿Debo declarar renta?" },
@@ -325,12 +399,13 @@ const jsonLd = toolJsonLd({ site, path, title, description, name: "Calculadora d
 </Layout>
 
 <script>
-    import { CONCEPTS, salaryWithholding, thirdPartyWithholding, type PayeeKind } from "@/lib/retencion";
+    import { CONCEPTS, salaryWithholding, thirdPartyWithholding, withholdingThresholdUvt, type PayeeKind } from "@/lib/retencion";
     import { formatCOP, formatNumber, parseCOP } from "@/lib/uvt";
 
     const section = document.querySelector<HTMLElement>("#calculadora")!;
-    const uvt = Number(section.dataset.uvt);
-    const year = Number(section.dataset.year);
+    const yearSelect = document.querySelector<HTMLSelectElement>("[data-year-select]")!;
+    const currentYear = () => Number(yearSelect.value) || Number(section.dataset.year);
+    const currentUvt = () => Number(yearSelect.selectedOptions[0]?.dataset.uvt) || Number(section.dataset.uvt);
     const salaryForm = document.querySelector<HTMLFormElement>("[data-salary]")!;
     const thirdForm = document.querySelector<HTMLFormElement>("[data-third]")!;
     const out = (key: string) => document.querySelector<HTMLElement>(`[data-out="${key}"]`)!;
@@ -351,7 +426,17 @@ const jsonLd = toolJsonLd({ site, path, title, description, name: "Calculadora d
     const lineHtml = (label: string, value: string, note = "", css = "") =>
         `<li class="${css}"><span>${escape(label)}${note ? `<small>${escape(note)}</small>` : ""}</span><b>${value}</b></li>`;
 
+    function syncYearTables(year: number) {
+        for (const wrap of document.querySelectorAll<HTMLElement>("[data-table-year]")) {
+            wrap.hidden = Number(wrap.dataset.tableYear) !== year;
+        }
+    }
+
     function salary() {
+        const year = currentYear();
+        const uvt = currentUvt();
+        const thresholdUvt = withholdingThresholdUvt(year);
+        syncYearTables(year);
         const result = salaryWithholding({
             salary: money(salaryForm, "salario"),
             other: money(salaryForm, "otros"),
@@ -363,28 +448,33 @@ const jsonLd = toolJsonLd({ site, path, title, description, name: "Calculadora d
             uvt,
             year,
         });
-        out("kicker").textContent = "Retención del mes";
+        out("kicker").textContent = `Retención del mes (${year})`;
         out("big").textContent = formatCOP(result.withholding);
         out("sub").textContent = result.withholding
             ? `${(result.effective * 100).toFixed(2).replace(".", ",")} % de lo que recibes`
-            : "La base no pasa de 95 UVT: no hay retención";
+            : `La base no pasa de ${thresholdUvt} UVT: no hay retención`;
         out("lines").innerHTML =
             result.lines.map(({ label, value, note }) => lineHtml(label, formatCOP(Math.round(value)), note)).join("") +
             lineHtml("Base gravable", formatCOP(Math.round(result.base)), `${result.baseUvt.toFixed(2).replace(".", ",")} UVT`, "total-line");
         out("note").textContent = result.row.rate
-            ? `Rango del art. 383: más de ${result.row.from} UVT, tarifa marginal ${pct(result.row.rate)}.`
-            : "Rango del art. 383: hasta 95 UVT, sin retención.";
-        for (const row of document.querySelectorAll<HTMLElement>("[data-row]")) row.classList.toggle("current", Number(row.dataset.row) === result.row.from);
-        live.textContent = `Retención: ${formatCOP(result.withholding)}.`;
+            ? `Rango del art. 383 (${year}): más de ${result.row.from} UVT, tarifa marginal ${pct(result.row.rate)}.`
+            : `Rango del art. 383 (${year}): hasta ${thresholdUvt} UVT, sin retención.`;
+        for (const row of document.querySelectorAll<HTMLElement>("[data-row]")) {
+            row.classList.toggle("current", Number(row.dataset.rowYear) === year && Number(row.dataset.row) === result.row.from);
+        }
+        live.textContent = `Retención ${year}: ${formatCOP(result.withholding)}.`;
     }
 
     function third() {
+        const year = currentYear();
+        const uvt = currentUvt();
+        syncYearTables(year);
         const concept = CONCEPTS.find(({ key }) => key === (thirdForm.elements.namedItem("concepto") as HTMLSelectElement).value)!;
         const amount = money(thirdForm, "valor");
         const kind = (thirdForm.querySelector<HTMLInputElement>('[name="tipo"]:checked')?.value ?? "declarante") as PayeeKind;
         thirdForm.querySelector<HTMLElement>("[data-kind]")!.hidden = !concept.rateNoDeclarante;
         const result = thirdPartyWithholding(concept, amount, kind, uvt);
-        out("kicker").textContent = concept.label;
+        out("kicker").textContent = `${concept.label} (${year})`;
         out("big").textContent = formatCOP(result.withholding);
         out("sub").textContent = result.applies
             ? `Tarifa de ${pct(result.rate)}${concept.note ? ` · ${concept.note.toLowerCase()}` : ""}`
@@ -394,11 +484,12 @@ const jsonLd = toolJsonLd({ site, path, title, description, name: "Calculadora d
             lineHtml("Base mínima", result.minimum ? formatCOP(result.minimum) : "Desde $1", concept.base ? `${concept.base} UVT` : "") +
             lineHtml("Retención", `−${formatCOP(result.withholding)}`, pct(result.rate)) +
             lineHtml("Valor a girar", formatCOP(amount - result.withholding), "Antes de IVA y otras retenciones", "total-line");
-        out("note").textContent = concept.key === "honorarios-pn" ? "Si quien cobra no tiene dos o más trabajadores, puede aplicar la tabla del art. 383." : "Tarifas del Decreto 572 de 2025.";
-        live.textContent = `Retención: ${formatCOP(result.withholding)}.`;
+        out("note").textContent = concept.key === "honorarios-pn" ? "Si quien cobra no tiene dos o más trabajadores, puede aplicar la tabla del art. 383." : `Tarifas del Decreto 572 de 2025 · UVT ${year}: ${formatCOP(uvt)}.`;
+        live.textContent = `Retención ${year}: ${formatCOP(result.withholding)}.`;
     }
 
     const update = () => (mode === "salario" ? salary() : third());
+    yearSelect.addEventListener("change", update);
     salaryForm.addEventListener("input", update);
     salaryForm.addEventListener("change", update);
     thirdForm.addEventListener("input", update);

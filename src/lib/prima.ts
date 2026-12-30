@@ -4,7 +4,7 @@
 import { addDays, getHolidays, isWeekend } from "@/lib/festivos";
 
 /** Última vez que se revisaron los valores y las normas */
-export const PRIMA_REVIEW = "2026-11-05";
+export const PRIMA_REVIEW = "2026-12-30";
 
 export interface MinimumWage {
     year: number;
@@ -20,10 +20,10 @@ export interface MinimumWage {
  */
 export const NEXT_MINIMUM_WAGE = {
     year: 2027,
-    salary: null as number | null,
-    transport: null as number | null,
-    salaryDecree: "",
-    transportDecree: "",
+    salary: 1_927_746 as number | null,
+    transport: 294_254 as number | null,
+    salaryDecree: "Decreto 1985 de 2026",
+    transportDecree: "Decreto 1986 de 2026",
 };
 
 const KNOWN_WAGES: MinimumWage[] = [

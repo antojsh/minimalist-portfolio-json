@@ -38,7 +38,7 @@ const opciones = (id: string, etiqueta: string, ejemplo: number, pares: [number,
 const cambio = (valor: number) => `${Math.round(valor) > 0 ? "+" : ""}${formatCOP(Math.round(valor) || 0)}`;
 const comparar = (antes: number, despues: number) => `${formatCOP(antes)} → ${formatCOP(despues)}`;
 const referenciaUvt = opciones("uvt", "UVT para convertir el umbral a pesos", UVT_2027_PROPUESTA.valor, [
-    [UVT_2027_PROPUESTA.valor, `2027 propuesta por la DIAN (${formatCOP(UVT_2027_PROPUESTA.valor)})`],
+    [UVT_2027_PROPUESTA.valor, `2027 oficial (Res. DIAN 000045: ${formatCOP(UVT_2027_PROPUESTA.valor)})`],
     [UVT_2026, `2026 como referencia (${formatCOP(UVT_2026)})`],
 ]);
 
@@ -168,7 +168,7 @@ export const gruposRescate: Grupo[] = [
             },
             {
                 id: "ruge", titulo: "Régimen para grandes inversiones (RUGE)",
-                descripcion: `Revisa el mínimo según el sector y usa la UVT vigente en la fecha de solicitud. El ejemplo parte de los ${formatCOP(UVT_2027_PROPUESTA.valor)} que propone la DIAN para 2027.`, fuente: articulo("90", 297),
+                descripcion: `Revisa el mínimo según el sector y usa la UVT vigente en la fecha de solicitud. El ejemplo parte de los ${formatCOP(UVT_2027_PROPUESTA.valor)} fijados por la DIAN para 2027 (Resolución 000045).`, fuente: articulo("90", 297),
                 campos: [pesos("inversion", "Inversión nueva", 100_000_000_000),
                     opciones("sector", "Sector propuesto", 2_580_000, [[8_140_000, "Infraestructura, energía y recursos"], [5_530_000, "Industria y economía digital"], [2_580_000, "Agroindustria, turismo y servicios"]]),
                     opciones("adhesion", "Certificado de adhesión", 0.5, [[0.5, "Expedido en 2027"], [1, "Después de 2027"]]),

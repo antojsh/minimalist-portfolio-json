@@ -2,7 +2,7 @@
 // Lo usan las páginas y el navegador, así que no depende de nada de Astro.
 
 /** Última vez que se revisaron los valores */
-export const UVT_REVIEW = "2026-11-06";
+export const UVT_REVIEW = "2026-12-30";
 
 export interface UvtYear {
     year: number;
@@ -16,8 +16,8 @@ export interface UvtYear {
  */
 export const NEXT_UVT = {
     year: 2027,
-    value: null as number | null,
-    resolution: "",
+    value: 55_673 as number | null,
+    resolution: "Resolución DIAN 000045 de 2026",
 };
 
 /**
@@ -60,11 +60,11 @@ export function uvtHistory() {
 }
 
 /** Valores que la gente más busca, expresados en UVT */
-export const KEY_VALUES: { uvt: number; label: string; detail: string; per?: string }[] = [
+export const KEY_VALUES: { uvt: number; uvtNext?: number; label: string; detail: string; per?: string }[] = [
     { uvt: 1_400, label: "Tope de ingresos para declarar renta", detail: "Ingresos brutos del año (art. 593 E.T.)" },
     { uvt: 4_500, label: "Tope de patrimonio para declarar renta", detail: "Patrimonio bruto al 31 de diciembre" },
     { uvt: 350, label: "Retiros sin 4x1000", detail: "Exención mensual del GMF (art. 879 E.T.)", per: "al mes" },
-    { uvt: 95, label: "Salario desde el que hay retención", detail: "Ingreso laboral gravado (art. 383 E.T.)", per: "al mes" },
+    { uvt: 95, uvtNext: 65, label: "Base gravable desde la que hay retención laboral", detail: "Ingreso laboral gravado mensual (art. 383 E.T.): 95 UVT en 2026, 65 UVT en 2027 (Ley 2646, art. 53)", per: "al mes" },
     { uvt: 3_500, label: "Tope para no ser responsable de IVA", detail: "Ingresos brutos del año (art. 437 E.T.)" },
     { uvt: 10, label: "Sanción mínima", detail: "Ninguna sanción tributaria puede ser menor (art. 639 E.T.)" },
     { uvt: 10, label: "Base de retención en compras", detail: "Desde julio de 2026 (Decreto 572 de 2025)" },

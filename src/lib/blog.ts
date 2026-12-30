@@ -28,9 +28,9 @@ const PAGE_POSTS: PostSummary[] = [
     },
     {
         slug: "ley-de-rescate-economico",
-        title: "Ley de Rescate Económico: conciliado de diciembre y proyecto original",
+        title: "Ley 2646 de 2026 (Rescate Económico): texto sancionado y proyecto original",
         description:
-            "Qué aprobó el Congreso en el conciliado de diciembre, qué se retiró y cómo se compara con el proyecto original.",
+            "Qué quedó en la Ley 2646 sancionada el 24 de diciembre de 2026, qué se retiró y cómo se compara con el proyecto original.",
         date: new Date("2026-11-06"),
         updated: RESCATE_REVIEW,
         tags: ["Economía", "Impuestos", "Colombia"],

@@ -41,17 +41,17 @@ const margen = (rate: number) => `${(rate * 100).toLocaleString("es-CO", { maxim
             </div>
             <dl class="rescate-comparison">
                 <div><dt>Sin la reforma</dt><dd id="rescate-salud-hoy">{formatCOP(health.vigente)} · {margen(health.tarifaVigente)}</dd></div>
-                <div><dt>Con el conciliado</dt><dd id="rescate-salud-propuesta">{formatCOP(health.conciliado)} · {margen(health.tarifaConciliado)}</dd></div>
+                <div><dt>Con la Ley 2646</dt><dd id="rescate-salud-propuesta">{formatCOP(health.conciliado)} · {margen(health.tarifaConciliado)}</dd></div>
             </dl>
             <div class="rescate-result-row" id="rescate-renta">
                 <h4>Impuesto anual sobre tu salario</h4>
-                <p id="rescate-renta-valor">{formatCOP(rent.actual.tax)} sin reforma → {formatCOP(rent.propuesta.tax)} con el conciliado</p>
+                <p id="rescate-renta-valor">{formatCOP(rent.actual.tax)} sin reforma → {formatCOP(rent.propuesta.tax)} con la Ley 2646</p>
                 <small id="rescate-renta-tramo">Tarifa marginal en tu tramo: {margen(rent.actual.bracket.rate)} → {margen(rent.propuesta.bracket.rate)}.</small>
-                <small id="rescate-declarar">Con los datos de ejemplo, superarías un tope del conciliado para el año gravable 2027.</small>
+                <small id="rescate-declarar">Con los datos de ejemplo, superarías un tope de la Ley 2646 para el año gravable 2027.</small>
             </div>
         </div>
         <p id="rescate-empty" hidden>Ingresa un valor válido para comparar tus aportes.</p>
-        <p class="rescate-result-note">Simulación con mínimo anunciado y UVT propuesta para 2027, no vigente. <a href="#preguntas">Ver supuestos</a></p>
+        <p class="rescate-result-note">Simulación con salario mínimo y UVT oficiales de 2027 (Decreto 1985 y Res. DIAN 000045). <a href="#preguntas">Ver supuestos</a></p>
         <p class="rescate-result-note"><a href="#sobretasa">Ver cuándo la renta empresarial llegaría al 40 %</a></p>
     </section>
 </section>
@@ -102,10 +102,10 @@ const margen = (rate: number) => `${(rate * 100).toLocaleString("es-CO", { maxim
             get("renta").hidden = independent;
             if (!independent) {
                 const { actual, propuesta, superaTopeVigente, superaTopeConciliado } = calcularRentaLaboral(value, Number(dependents.value));
-                show("renta-valor", `${formatCOP(actual.tax)} sin reforma → ${formatCOP(propuesta.tax)} con el conciliado`);
+                show("renta-valor", `${formatCOP(actual.tax)} sin reforma → ${formatCOP(propuesta.tax)} con la Ley 2646`);
                 show("renta-tramo", `Tarifa marginal en tu tramo: ${pct(actual.bracket.rate)} → ${pct(propuesta.bracket.rate)}.`);
                 show("declarar", superaTopeVigente ? "Superas el tope de ingresos brutos en los dos escenarios."
-                    : superaTopeConciliado ? "Con estos datos superarías un tope del conciliado para el año gravable 2027."
+                    : superaTopeConciliado ? "Con estos datos superarías un tope de la Ley 2646 para el año gravable 2027."
                     : "Quedas por debajo de los topes de ingresos evaluados. Otros criterios también pueden obligarte a declarar.");
             }
         }

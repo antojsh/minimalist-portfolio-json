@@ -4,7 +4,7 @@
 import { MINIMUM_WAGES, NEXT_MINIMUM_WAGE, isNextWageKnown, type MinimumWage } from "@/lib/prima";
 
 /** Última vez que se revisaron los valores y las normas */
-export const SALARIO_MINIMO_REVIEW = "2026-12-15";
+export const SALARIO_MINIMO_REVIEW = "2026-12-30";
 
 /** Años anteriores, solo para la tabla del histórico */
 const PAST_WAGES = [
@@ -49,6 +49,7 @@ export function wageCalendar(year: number) {
         return [
             { date: "2026-11-27", label: "Se instala la mesa", text: "Empresarios, sindicatos y Gobierno se sientan a negociar." },
             { date: AGREEMENT.announcedOn, label: "Acuerdo anunciado", text: "El Gobierno anuncia el salario y el auxilio de transporte acordados." },
+            { date: "2026-12-23", label: "Decretos expedidos", text: "Se expiden los Decretos 1985 y 1986 que fijan el salario mínimo y el auxilio de transporte." },
             effective,
         ];
     }

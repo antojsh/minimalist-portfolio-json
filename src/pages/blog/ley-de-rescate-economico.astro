@@ -27,7 +27,7 @@ import {
 } from "@/lib/ley-rescate";
 import { formatCOP, formatNumber } from "@/lib/uvt";
 import { articleJsonLd, longDate } from "@/lib/seo";
-import { IMPACTO_RESCATE_PATH, CAMARA_APROBACION, CONCILIADO, SENADO_APROBACION } from "@/lib/impacto-rescate";
+import { IMPACTO_RESCATE_PATH, CAMARA_APROBACION, CONCILIADO, LEY_2646_URL, SENADO_APROBACION } from "@/lib/impacto-rescate";
 
 const pct = (value: number) => `${(value * 100).toLocaleString("es-CO", { maximumFractionDigits: 1 })} %`;
 const num = (value: number, digits = 1) => value.toLocaleString("es-CO", { maximumFractionDigits: digits });
@@ -93,9 +93,9 @@ const faqs = [
 
 const site = Astro.site?.href ?? "/";
 const path = "/blog/ley-de-rescate-economico";
-const title = "Ley de Rescate Económico: conciliado de diciembre y proyecto original";
+const title = "Ley 2646 de 2026 (Rescate Económico): texto sancionado y proyecto original";
 const description =
-    "Medidas aprobadas en el conciliado de diciembre, pendientes de sanción, y comparación con el proyecto original de octubre.";
+    "Medidas sancionadas en la Ley 2646 del 24 de diciembre de 2026, fechas de entrada en vigencia y comparación con el proyecto original de octubre.";
 const ogPath = "/og/ley-de-rescate-economico.png";
 const jsonLd = articleJsonLd({
     site,
@@ -148,31 +148,31 @@ const funding = [
             <p class="kicker">Economía explicada fácil</p>
             <h1>La Ley de Rescate, <span>explicada fácil</span></h1>
             <p class="lead">
-                El Congreso aprobó el conciliado de la reforma el 21 de diciembre: <a href={CAMARA_APROBACION}>111–42 en Cámara</a> y <a href={SENADO_APROBACION}>55–36 en Senado</a>.
-                Al 22 de diciembre está pendiente de sanción y publicación. Aquí distinguimos lo aprobado del proyecto original.
+                El Congreso aprobó el conciliado el 21 de diciembre (<a href={CAMARA_APROBACION}>111–42 en Cámara</a> y <a href={SENADO_APROBACION}>55–36 en Senado</a>) y el Gobierno la sancionó el 24 de diciembre como <a href={LEY_2646_URL} rel="noopener">Ley 2646 de 2026</a>.
+                Aquí distinguimos el texto sancionado del proyecto original de octubre.
             </p>
             <p class="updated">
-                Por <a href="/">Antonio Sierra</a> · <time datetime={RESCATE_PUBLISHED}>{longDate(RESCATE_PUBLISHED)}</time> · Lectura de 20 minutos
+                Por <a href="/">Antonio Sierra</a> · <time datetime={RESCATE_PUBLISHED}>{longDate(RESCATE_PUBLISHED)}</time> · Actualizado el <time datetime={RESCATE_REVIEW}>{longDate(RESCATE_REVIEW)}</time> · Lectura de 20 minutos
             </p>
             <div class:list={["status", { law: RESCATE_STATUS.isLaw }]}>
                 <span class="status-dot" aria-hidden="true"></span>
                 <div>
-                    <p><strong>Estado al 22 de diciembre.</strong> {RESCATE_STATUS.detail}</p>
-                    <p><a href={IMPACTO_RESCATE_PATH}>Simula tu caso con el conciliado</a> · <a href={CONCILIADO}>Texto conciliado</a></p>
+                    <p><strong>{RESCATE_STATUS.label}.</strong> {RESCATE_STATUS.detail}</p>
+                    <p><a href={IMPACTO_RESCATE_PATH}>Simula tu caso con la Ley 2646</a> · <a href={LEY_2646_URL} rel="noopener">Texto de la Ley 2646</a> · <a href={CONCILIADO}>Texto conciliado</a></p>
                 </div>
             </div>
         </header>
 
-        <section aria-label="Resumen del conciliado">
-            <header class="head"><h2>Qué aprobó el Congreso</h2></header>
-            <p><strong>Aprobado:</strong> tramo del 9 % sobre el excedente de 720 UVT de renta líquida gravable; deducción adicional de 40 UVT por dependiente hasta cuatro;
+        <section aria-label="Resumen de la Ley 2646">
+            <header class="head"><h2>Qué quedó en la Ley 2646 de 2026</h2></header>
+            <p><strong>Sancionado:</strong> tramo del 9 % sobre el excedente de 720 UVT de renta líquida gravable (y retención laboral desde 65 UVT de base gravable mensual en el art. 53); deducción adicional de 40 UVT por dependiente hasta cuatro;
                 salud del 4 % hasta tres mínimos; piloto IVA Cero; IVA a equipos y envíos; INCAT desde julio;
                 derogatoria de patrimonio sin afectar deudas previas; sobretasa desde 38.000 UVT en 2027 y 2028,
                 con ajuste posterior por PIB.</p>
             <p><strong>Quedó fuera:</strong> la ampliación del IVA a la canasta y a boletas de más de 4 UVT, el desmonte del subsidio al ACPM,
                 la eliminación del SOAT diferencial y la reducción de los topes de la cuota monetaria.</p>
-            <p>El texto también prevé, desde abril de 2027, que los contratantes a los que aplica retengan los aportes de sus contratistas de servicios y los giren por PILA. <a href={`${CONCILIADO}#page=396`}>Artículo 161</a>.</p>
-            <p>Lo que sigue describe únicamente el radicado histórico del 29 de octubre; sus cálculos no representan el conciliado.</p>
+            <p>La ley también prevé, desde abril de 2027, que los contratantes a los que aplica retengan los aportes de sus contratistas de servicios y los giren por PILA. <a href={`${CONCILIADO}#page=396`}>Artículo 161</a>.</p>
+            <p>Lo que sigue describe únicamente el radicado histórico del 29 de octubre; sus cálculos no representan la ley sancionada.</p>
         </section>
 
         <section id="resumen" aria-labelledby="resumen-titulo">
@@ -1053,8 +1053,8 @@ const funding = [
 
         <section id="tramite" aria-labelledby="tramite-titulo">
             <header class="head">
-                <h2 id="tramite-titulo">Así va el trámite</h2>
-                <p>El trámite en comisiones conjuntas concluyó el 4 de diciembre. <a href="https://www.senado.gov.co/index.php/el-senado/noticias/7806-ley-de-rescate-economico-pasa-a-plenarias-de-senado-y-camara">Informe del Senado sobre el primer debate</a>.</p>
+                <h2 id="tramite-titulo">Cómo fue el trámite</h2>
+                <p>El proyecto se convirtió en la <a href={LEY_2646_URL} rel="noopener">Ley 2646 del 24 de diciembre de 2026</a>.</p>
             </header>
             <ol class="timeline">
                 <li class="done"><time>7 ago 2026</time><p>De la Espriella se posesiona y anuncia una reforma para simplificar los impuestos.</p></li>
@@ -1062,7 +1062,8 @@ const funding = [
                 <li class="done"><time>29 oct 2026</time><p>Se radica el proyecto de ley 477 de 2026 en la Cámara.</p></li>
                 <li class="done"><time>3 nov 2026</time><p>El Gobierno pide trámite de urgencia: comisiones económicas conjuntas.</p></li>
                 <li class="done"><time>4 dic 2026</time><p>El proyecto pasa el primer debate en comisiones económicas conjuntas.</p></li>
-                <li><time>Pendiente</time><p>Debate en plenarias y sanción presidencial.</p></li>
+                <li class="done"><time>21 dic 2026</time><p>Plenarias de Cámara y Senado aprueban el informe de conciliación.</p></li>
+                <li class="done"><time>24 dic 2026</time><p>Sanción presidencial y publicación como Ley 2646 de 2026.</p></li>
             </ol>
         </section>
 
@@ -1087,7 +1088,7 @@ const funding = [
             </dl>
         </section>
 
-        <Faq faqs={faqs} subject="Ley de Rescate Económico" note="Los cálculos de octubre son históricos. El conciliado está pendiente de sanción y publicación. No reemplaza la asesoría de un contador." />
+        <Faq faqs={faqs} subject="Ley de Rescate Económico" note="Los cálculos de octubre son históricos; el texto sancionado es la Ley 2646 del 24 de diciembre de 2026. No reemplaza la asesoría de un contador." />
 
         <Colophon
             sources={[

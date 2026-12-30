@@ -6,14 +6,14 @@
 import { getMinimumWage } from "@/lib/prima";
 import { solidarityRate } from "@/lib/liquidacion";
 
-export const RESCATE_REVIEW = "2026-12-22";
+export const RESCATE_REVIEW = "2026-12-30";
 export const RESCATE_PUBLISHED = "2026-11-06";
 
 /** Estado del trámite: cámbialo cuando avance en el Congreso */
 export const RESCATE_STATUS = {
-    isLaw: false,
-    label: "Aprobado por el Congreso",
-    detail: "Cámara y Senado aprobaron el texto conciliado el 21 de diciembre de 2026. Al 22 de diciembre no se había confirmado la sanción presidencial ni la publicación en el Diario Oficial.",
+    isLaw: true,
+    label: "Ley 2646 de 2026 · Sancionada",
+    detail: "Fue sancionada el 24 de diciembre de 2026 como Ley 2646 de 2026 y publicada en el Diario Oficial. Sus medidas entran a regir por etapas desde el 1 de enero de 2027.",
 };
 
 export const UVT_2026 = 52_374;

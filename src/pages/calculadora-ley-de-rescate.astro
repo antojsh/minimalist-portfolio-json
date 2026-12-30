@@ -6,23 +6,24 @@ import RescateEscenario from "@/components/tool/RescateEscenario.astro";
 import RescateIngreso from "@/components/tool/RescateIngreso.astro";
 import "@/styles/tools.css";
 import "@/styles/impacto-rescate.css";
-import { CAMARA_APROBACION, CONCILIADO, IMPACTO_RESCATE_PATH, IMPACTO_RESCATE_REVIEW, MINIMO, SENADO_APROBACION,
+import { CAMARA_APROBACION, CONCILIADO, IMPACTO_RESCATE_PATH, IMPACTO_RESCATE_REVIEW, LEY_2646_URL, MINIMO, SENADO_APROBACION,
     TOPE_DECLARAR_CONCILIADO, TOPE_DECLARAR_VIGENTE, UMBRAL_SOBRETASA_UVT, UVT_2027_PROPUESTA, contrastes } from "@/lib/impacto-rescate";
 import { RESCATE_STATUS } from "@/lib/ley-rescate";
 import { gruposRescate } from "@/lib/escenarios-rescate";
 import { formatCOP } from "@/lib/uvt";
 import { longDate, toolJsonLd } from "@/lib/seo";
 
-const title = "Calculadora de la Ley de Rescate Económico de Colombia";
-const description = "Simula el impacto del texto de la Ley de Rescate Económico aprobado por el Congreso de Colombia en salud, renta, compras, bebidas, carbono, patrimonio e impuestos empresariales. Pendiente de sanción.";
+const title = "Calculadora de la Ley 2646 de 2026 (Ley de Rescate Económico)";
+const description = "Simula el impacto de la Ley 2646 del 24 de diciembre de 2026 en salud, renta, compras, bebidas, carbono, patrimonio e impuestos empresariales, con la UVT y el salario mínimo oficiales de 2027.";
 const image = "/og/ley-de-rescate-economico.png";
 const sources = [
+    { href: LEY_2646_URL, label: "Ley 2646 del 24 de diciembre de 2026" },
     { href: CONCILIADO, label: "Texto conciliado aprobado por el Congreso" },
     { href: CAMARA_APROBACION, label: "Aprobación en Cámara" },
     { href: SENADO_APROBACION, label: "Aprobación en Senado" },
     { href: "https://normograma.dian.gov.co/dian/compilacion/docs/resolucion_dian_0238_2025.htm", label: "UVT 2026 (DIAN)" },
-    { href: UVT_2027_PROPUESTA.fuente, label: "Proyecto de UVT 2027 (DIAN)" },
-    { href: "https://www.presidencia.gov.co/prensa/Paginas/Salario-minimo-para-2027-aumenta-10-1-revela-presidente-Abelardo-De-La-Espriella-20261215.aspx", label: "Salario mínimo 2027 anunciado por Presidencia" },
+    { href: UVT_2027_PROPUESTA.fuente, label: "UVT 2027 oficial — Resolución DIAN 000045 de 2026" },
+    { href: "https://www.presidencia.gov.co/prensa/Paginas/Salario-minimo-para-2027-aumenta-10-1-revela-presidente-Abelardo-De-La-Espriella-20261215.aspx", label: "Salario mínimo 2027 (Decretos 1985 y 1986 de 2026)" },
     { href: "https://www.ugpp.gov.co/seguridad-social-trabajadores-independientes/", label: "Aportes del independiente (UGPP)" },
     { href: "https://normograma.dian.gov.co/dian/compilacion/docs/oficio_dian_3474_2019.htm", label: "Exclusión de IVA para equipos (DIAN)" },
     { href: "https://normograma.dian.gov.co/dian/compilacion/docs/resolucion_dian_0247_2025.htm", label: "Bebidas azucaradas 2026 (DIAN)" },
@@ -30,10 +31,10 @@ const sources = [
     { href: "https://normograma.dian.gov.co/dian/compilacion/docs/ley_2277_2022.htm", label: "Régimen de patrimonio, arts. 35–39 (Ley 2277 de 2022)" },
 ];
 const faqs = [
-    { question: "¿Ya me pueden cobrar estos cambios?", answer: `No tomes estos resultados como cobros vigentes. ${RESCATE_STATUS.detail} Además, el texto tiene fechas de aplicación distintas según la medida.` },
-    { question: "¿Para quién subiría la renta al 40 %?", answer: `Para sociedades a tarifa general con renta líquida gravable de al menos 38.000 UVT en 2027 y 2028. Con la UVT propuesta para 2027, el umbral sería ${formatCOP(UMBRAL_SOBRETASA_UVT * UVT_2027_PROPUESTA.valor)}. En 2029 y 2030 la sobretasa puede bajar según el crecimiento del PIB y no se acumula con las sobretasas sectoriales.` },
-    { question: "¿Cómo se calcula el impacto?", answer: `Para comparar salud y renta se usa el mismo año de referencia en ambos lados: salario mínimo anunciado para 2027 (${formatCOP(MINIMO)}) y UVT propuesta para ese año (${formatCOP(UVT_2027_PROPUESTA.valor)}). Renta supone doce sueldos iguales como único ingreso, aportes obligatorios, exención del 25 % y deducción adicional por dependientes. No estima prima, otros pagos, otros beneficios ni saldo después de retenciones. Las tarjetas de los demás temas indican sus propias referencias.` },
-    { question: "¿Qué significa superar el tope para declarar?", answer: `La comparación de ingresos brutos va de 1.400 UVT (${formatCOP(TOPE_DECLARAR_VIGENTE)}) a 1.040 UVT (${formatCOP(TOPE_DECLARAR_CONCILIADO)}) con la UVT propuesta para 2027. El conciliado añade el criterio de más de 720 UVT de renta líquida gravable. Patrimonio bruto, consumos, consignaciones y responsabilidad de IVA también pueden obligar a declarar. Esto no cambia la declaración que presentas en 2027 por el año gravable 2026.` },
+    { question: "¿Cuándo empiezan a regir estos cambios?", answer: `${RESCATE_STATUS.detail} Cada medida tiene su propia fecha de aplicación (por ejemplo, salud, retención y equipos desde enero de 2027; cerveza desde mayo; INCAT desde julio; renta personas naturales para el año gravable 2027).` },
+    { question: "¿Para quién sube la renta al 40 %?", answer: `Para sociedades a tarifa general con renta líquida gravable de al menos 38.000 UVT en 2027 y 2028. Con la UVT oficial de 2027, el umbral es ${formatCOP(UMBRAL_SOBRETASA_UVT * UVT_2027_PROPUESTA.valor)}. En 2029 y 2030 la sobretasa puede bajar según el crecimiento del PIB y no se acumula con las sobretasas sectoriales.` },
+    { question: "¿Cómo se calcula el impacto?", answer: `Para comparar salud y renta se usa el mismo año de referencia en ambos lados: salario mínimo oficial de 2027 (${formatCOP(MINIMO)}, Decreto 1985 de 2026) y UVT oficial de 2027 (${formatCOP(UVT_2027_PROPUESTA.valor)}, Resolución DIAN 000045 de 2026). Renta supone doce sueldos iguales como único ingreso, aportes obligatorios, exención del 25 % y deducción adicional por dependientes. No estima prima, otros pagos, otros beneficios ni saldo después de retenciones. Las tarjetas de los demás temas indican sus propias referencias.` },
+    { question: "¿Qué significa superar el tope para declarar?", answer: `La comparación de ingresos brutos va de 1.400 UVT (${formatCOP(TOPE_DECLARAR_VIGENTE)}) a 1.040 UVT (${formatCOP(TOPE_DECLARAR_CONCILIADO)}) con la UVT oficial de 2027. La Ley 2646 añade el criterio de más de 720 UVT de renta líquida gravable. Patrimonio bruto, consumos, consignaciones y responsabilidad de IVA también pueden obligar a declarar. Esto no cambia la declaración que presentas en 2027 por el año gravable 2026.` },
 ];
 const jsonLd = toolJsonLd({ site: Astro.site!.href, path: IMPACTO_RESCATE_PATH, title, description, name: title,
     crumb: "Ley de Rescate", review: IMPACTO_RESCATE_REVIEW, image, faqs });
@@ -62,11 +63,11 @@ const otrosCambios = [
                 <h1>¿Cómo te afectaría la <em>Ley de Rescate?</em></h1>
                 <p class="rescate-lead">Elige un tema y cambia los valores de ejemplo por los de tu caso.</p>
             </div>
-            <aside class="rescate-context" aria-label="Estado del proyecto">
-                <p class="rescate-status"><span aria-hidden="true"></span> {RESCATE_STATUS.label} · pendiente de sanción</p>
+            <aside class="rescate-context" aria-label="Estado de la ley">
+                <p class="rescate-status"><span aria-hidden="true"></span> {RESCATE_STATUS.label}</p>
                 <time datetime={IMPACTO_RESCATE_REVIEW}>{longDate(IMPACTO_RESCATE_REVIEW)}</time>
-                <p>{RESCATE_STATUS.detail} Los resultados simulan ese texto; no son liquidaciones vigentes.</p>
-                <a href={CONCILIADO}>Consultar el texto conciliado ↗</a>
+                <p>{RESCATE_STATUS.detail}</p>
+                <a href={LEY_2646_URL} rel="noopener">Consultar la Ley 2646 de 2026 ↗</a>
             </aside>
         </header>
 

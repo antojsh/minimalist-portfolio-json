@@ -20,6 +20,7 @@ import {
 import { longDate, toolJsonLd } from "@/lib/seo";
 
 const UVT_URL = "https://normograma.dian.gov.co/dian/compilacion/docs/resolucion_dian_0238_2025.htm";
+const UVT_NEXT_URL = "https://www.dian.gov.co/normatividad/Normatividad/Resolucion-000045-23-12-2026.pdf#page=2";
 const NEXT = NEXT_UVT.year;
 const current = getUvt(NEXT - 1);
 const latest = UVT_YEARS[UVT_YEARS.length - 1];
@@ -108,7 +109,12 @@ const jsonLd = toolJsonLd({ site, path, title, description, name: "Conversor de 
                 </div>
             </div>
             <p class="updated">
-                Actualizado el <time datetime={UVT_REVIEW}>{longDate(UVT_REVIEW)}</time> · Art. 868 del Estatuto Tributario y
+                Actualizado el <time datetime={UVT_REVIEW}>{longDate(UVT_REVIEW)}</time> · Art. 868 del Estatuto Tributario,{" "}
+                {next && (
+                    <>
+                        <a href={UVT_NEXT_URL} rel="noopener">{next.resolution}</a> y{" "}
+                    </>
+                )}
                 <a href={UVT_URL} rel="noopener">{current.resolution}</a>
             </p>
         </section>
@@ -147,7 +153,7 @@ const jsonLd = toolJsonLd({ site, path, title, description, name: "Conversor de 
                     </div>
                 </div>
                 <div class="chips" role="group" aria-label="Valores comunes en UVT">
-                    {[1, 2, 10, 95, 350, 1_400, 4_500].map((value) => (
+                    {[1, 2, 10, 65, 95, 350, 1_400, 4_500].map((value) => (
                         <button type="button" class="chip" data-uvt={value}>{formatNumber(value)} UVT</button>
                     ))}
                 </div>
@@ -172,18 +178,21 @@ const jsonLd = toolJsonLd({ site, path, title, description, name: "Conversor de 
                     </thead>
                     <tbody>
                         {
-                            KEY_VALUES.map(({ uvt, label, detail, per }) => (
+                            KEY_VALUES.map(({ uvt, uvtNext, label, detail, per }) => (
                                 <tr>
                                     <th scope="row">
                                         {label}
                                         <small>{detail}</small>
                                     </th>
-                                    <td class="num">{formatNumber(uvt)}</td>
+                                    <td class="num">{uvtNext ? `${formatNumber(uvt)} → ${formatNumber(uvtNext)}` : formatNumber(uvt)}</td>
                                     <td class="num strong">
                                         {formatCOP(uvtToPesos(uvt, current.value))}
                                         {per && <small>{per}</small>}
                                     </td>
-                                    <td class="num">{formatCOP(uvtToPesos(uvt, next?.value ?? estimateMid))}</td>
+                                    <td class="num">
+                                        {formatCOP(uvtToPesos(uvtNext ?? uvt, next?.value ?? estimateMid))}
+                                        {per && <small>{per}</small>}
+                                    </td>
                                 </tr>
                             ))
                         }
@@ -239,7 +248,12 @@ const jsonLd = toolJsonLd({ site, path, title, description, name: "Conversor de 
         <Faq faqs={faqs} subject="UVT" note="Los valores oficiales son los de las resoluciones de la DIAN." />
 
         <Colophon
-            sources={[{ label: "Estatuto Tributario (art. 868)" }, { href: UVT_URL, label: current.resolution }, { label: "DANE, IPC de ingresos medios" }]}
+            sources={[
+                { label: "Estatuto Tributario (art. 868)" },
+                ...(next ? [{ href: UVT_NEXT_URL, label: next.resolution }] : []),
+                { href: UVT_URL, label: current.resolution },
+                { label: "DANE, IPC de ingresos medios" },
+            ]}
             related={[
                 { href: "/declarar-renta", label: "¿Debo declarar renta?" },
                 { href: "/retencion-en-la-fuente", label: "Retención en la fuente" },

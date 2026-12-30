@@ -5,14 +5,15 @@ import { wageAgreement } from "@/lib/salario-minimo";
 import { formatCOP } from "@/lib/uvt";
 
 export const IMPACTO_RESCATE_PATH = "/calculadora-ley-de-rescate";
-export const IMPACTO_RESCATE_REVIEW = "2026-12-22";
+export const IMPACTO_RESCATE_REVIEW = "2026-12-30";
+export const LEY_2646_URL = "https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=195510";
 export const CONCILIADO = "https://www.camara.gov.co/wp-content/uploads/2026/12/proyectos-ley/publicaciones/proyecto-36548/FINAL-TEXTO-CONCILIADO_20_12_26_9-PM-1.pdf";
 export const CAMARA = "https://www.camara.gov.co/ley-rescate-economico/";
 export const CAMARA_APROBACION = "https://www.camara.gov.co/la-camara-de-representantes-aprobo-la-conciliacion-de-la-ley-de-rescate-fiscal/";
 export const SENADO_APROBACION = "https://www.senado.gov.co/index.php/el-senado/noticias/7861-plenaria-aprobo-la-conciliacion-de-la-ley-de-rescate-economico";
 export const UVT_2027_PROPUESTA = {
     valor: 55_673,
-    fuente: "https://www.dian.gov.co/normatividad/Proyectosnormas/Proyecto-Resolucion-000000-de-25-11-2026.pdf",
+    fuente: "https://www.dian.gov.co/normatividad/Normatividad/Resolucion-000045-23-12-2026.pdf#page=2",
 };
 export const UMBRAL_SOBRETASA_UVT = 38_000;
 export const UMBRAL_PATRIMONIO_UVT = 72_000;
@@ -99,7 +100,7 @@ export const contrastes = [
     { tema: "Impuesto al patrimonio", estado: "Derogatoria", tono: "alivio",
         detalle: "El Congreso aprobó derogarlo sin cancelar obligaciones causadas antes del 1 de enero de 2027.", pagina: 400, articulo: "Art. 166" },
     { tema: "Salud si tienes empleo", estado: "Depende de tu IBC", tono: "cambio",
-        detalle: `Se mantiene el 4 % hasta 3 mínimos (${formatCOP(MINIMO * 3)} con el mínimo anunciado). Por encima sube por tramos hasta el 6,5 % del IBC.`, pagina: 218, articulo: "Art. 25" },
+        detalle: `Se mantiene el 4 % hasta 3 mínimos (${formatCOP(MINIMO * 3)} con el mínimo 2027). Por encima sube por tramos hasta el 6,5 % del IBC.`, pagina: 218, articulo: "Art. 25" },
     { tema: "Renta y obligación de declarar", estado: "Son dos cuentas", tono: "cambio",
         detalle: "El 9 % empieza sobre el excedente de 720 UVT de renta líquida gravable. Para declarar, entre los criterios están los ingresos brutos desde 1.040 UVT o una renta líquida gravable de más de 720 UVT. El año gravable 2026 no cambia.", pagina: 245, articulo: "Arts. 48 y 54" },
     { tema: "Cerveza de 330 ml al 4 %", estado: "$160 de componente fijo", tono: "cambio",

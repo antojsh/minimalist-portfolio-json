@@ -64,7 +64,7 @@ const faqs = [
     isRevealed
         ? {
               question: `¿Cuánto es el salario mínimo ${YEAR} en Colombia?`,
-              answer: `${formatCOP(current.salary)} al mes, un aumento de ${pct(revealedIncrease)} frente a ${previous.year}. El auxilio de transporte anunciado es de ${formatCOP(current.transport)}, para un total de ${formatCOP(current.salary + current.transport)} si te corresponde. ${wageSource}`,
+              answer: `${formatCOP(current.salary)} al mes, un aumento de ${pct(revealedIncrease)} frente a ${previous.year}. El auxilio de transporte ${wageAgreement ? "anunciado " : ""}es de ${formatCOP(current.transport)}, para un total de ${formatCOP(current.salary + current.transport)} si te corresponde. ${wageSource}`,
           }
         : {
               question: `¿Cuánto es el salario mínimo ${YEAR} en Colombia?`,
@@ -90,7 +90,7 @@ const faqs = [
     },
     {
         question: "¿Qué empresas no pagan salud, SENA ni ICBF?",
-        answer: "Las sociedades y las personas naturales con dos o más empleados no pagan el 8,5 % de salud, el 2 % del SENA ni el 3 % del ICBF por los trabajadores que ganan menos de diez salarios mínimos (art. 114-1 del Estatuto Tributario). La caja de compensación, la pensión y la ARL se pagan siempre.",
+        answer: "Hasta 2026, las sociedades y las personas naturales con dos o más empleados no pagan el 8,5 % de salud, el 2 % del SENA ni el 3 % del ICBF por trabajadores que ganan menos de diez salarios mínimos (art. 114-1 E.T.). Desde 2027, la Ley 2646 de 2026 (arts. 23 y 25) mantiene esa exoneración hasta tres salarios mínimos, así que un empleado con el mínimo sigue exonerado. La caja de compensación, la pensión y la ARL se pagan siempre.",
     },
     {
         question: "¿Cuánto cuesta una empleada doméstica con el mínimo?",

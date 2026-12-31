@@ -44,7 +44,18 @@ const jsonLd = [
 ];
 ---
 
-<Layout title={`Portafolio de ${name} - ${label}`} type="profile" jsonLd={jsonLd} canvas={false}>
+<Layout
+    title={`Portafolio de ${name} - ${label}`}
+    type="profile"
+    jsonLd={jsonLd}
+    canvas={false}
+    googleFonts={false}
+    preloadImage={{
+        href: "/barranquilla-balanced.webp",
+        srcset: "/barranquilla-balanced-900.webp 900w, /barranquilla-balanced.webp 1774w",
+        sizes: "100vw",
+    }}
+>
     <main>
         <Hero />
         <div class="content">

@@ -14,6 +14,14 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[]
   /** Hoja de Google Fonts adicional, solo para la página que la necesita */
   extraFonts?: string
+  /** Precarga la imagen LCP antes de parsear el cuerpo */
+  preloadImage?: {
+    href: string
+    srcset?: string
+    sizes?: string
+  }
+  /** Cargar fuentes secundarias desde Google Fonts (Instrument Serif + JetBrains Mono) */
+  googleFonts?: boolean
 }
 
 const {
@@ -27,6 +35,8 @@ const {
   type = "website",
   jsonLd,
   extraFonts,
+  preloadImage,
+  googleFonts = true,
 } = Astro.props
 
 // Imagen panorámica propia → tarjeta grande; avatar cuadrado → tarjeta normal
@@ -76,20 +86,40 @@ const fontsUrl =
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap.xml" />
 
+    {
+      preloadImage && (
+        <link
+          rel="preload"
+          as="image"
+          href={preloadImage.href}
+          imagesrcset={preloadImage.srcset}
+          imagesizes={preloadImage.sizes}
+          fetchpriority="high"
+        />
+      )
+    }
+
     <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/pixelify-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
 
-    <!-- Fuentes secundarias sin bloquear el renderizado: se cargan en segundo plano -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" as="style" href={fontsUrl} />
-    <link
-      rel="stylesheet"
-      href={fontsUrl}
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript><link rel="stylesheet" href={fontsUrl} /></noscript>
+    {
+      googleFonts && (
+        <>
+          <!-- Fuentes secundarias sin bloquear el renderizado: se cargan en segundo plano -->
+          <link rel="preconnect" href="https://fonts.googleapis.com" />
+          <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+          <link rel="preload" as="style" href={fontsUrl} />
+          <link
+            rel="stylesheet"
+            href={fontsUrl}
+            media="print"
+            onload="this.media='all'"
+          />
+          <noscript><link rel="stylesheet" href={fontsUrl} /></noscript>
+        </>
+      )
+    }
     {extraFonts && <link rel="stylesheet" href={extraFonts} />}
 
     {

@@ -24,7 +24,16 @@ const colors: Record<string, string> = {
             </div>
             <h3>{project.name}</h3>
             <div class="art no-print">
-              <img src={project.artwork} width="768" height="768" loading="lazy" alt="" />
+              <img
+                src={project.artwork}
+                srcset={`${project.artwork.replace(/\.webp$/, "-480.webp")} 480w, ${project.artwork} 768w`}
+                sizes="(max-width: 1000px) 248px, 300px"
+                width="768"
+                height="768"
+                loading="lazy"
+                decoding="async"
+                alt=""
+              />
             </div>
             <p class="kind no-print">{project.kind}</p>
             <p class="summary">{project.description}</p>

@@ -9,7 +9,16 @@ const { email } = basics
 
 <Section id="contacto" class="no-print">
   <div class="contact">
-    <img src="/studio.webp" alt="" loading="lazy" width="2022" height="778" />
+    <img
+      src="/studio.webp"
+      srcset="/studio-900.webp 900w, /studio.webp 2022w"
+      sizes="(max-width: 760px) 100vw, 1160px"
+      alt=""
+      loading="lazy"
+      decoding="async"
+      width="2022"
+      height="778"
+    />
     <span class="eyebrow">Contacto</span>
     <h2>¿Trabajamos <em>juntos?</em></h2>
     <p>Si tienes una idea o un producto que quieras mejorar, cuéntame qué tienes en mente.</p>

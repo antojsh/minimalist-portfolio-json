@@ -1,0 +1,165 @@
+---
+import Section from "../Section.astro"
+import { nextWage } from "@/lib/salario-minimo"
+import { DECLARATION_YEAR } from "@/lib/renta"
+
+const featuredTools = [
+  {
+    href: `/salario-minimo-${nextWage.year}`,
+    tag: "Laboral",
+    title: `Salario mínimo ${nextWage.year}`,
+    description: "Auxilio de transporte, prestaciones y costo total para el empleador en Colombia.",
+  },
+  {
+    href: "/salario-neto",
+    tag: "Nómina",
+    title: "Calculadora de salario neto",
+    description: "Descuentos de salud, pensión, fondo de solidaridad y retención en la fuente.",
+  },
+  {
+    href: "/declarar-renta",
+    tag: "Impuestos",
+    title: `¿Debo declarar renta ${DECLARATION_YEAR}?`,
+    description: "Topes en UVT y fecha límite según los dos últimos dígitos de tu cédula.",
+  },
+  {
+    href: "/liquidacion-laboral",
+    tag: "Laboral",
+    title: "Liquidación laboral",
+    description: "Prima, cesantías, intereses y vacaciones al terminar un contrato de trabajo.",
+  },
+]
+---
+
+<Section id="utilidades" title="Utilidades" class="no-print">
+  <div class="intro">
+    <p>
+      Calculadoras gratuitas para el día a día laboral y tributario en Colombia, sin registros ni
+      anuncios.
+    </p>
+    <a class="all" href="/herramientas">
+      Ver todas las herramientas <span aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <ul class="grid">
+    {
+      featuredTools.map(({ href, tag, title, description }) => (
+        <li>
+          <a class="card" href={href}>
+            <span class="meta">
+              <span class="tag">{tag}</span>
+              <span class="arrow" aria-hidden="true">
+                ↗
+              </span>
+            </span>
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Section>
+
+<style>
+  .intro {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .intro p {
+    max-width: 56ch;
+  }
+
+  .all {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--lavender);
+    font: 500 1.05rem/1 var(--font-pixel);
+    white-space: nowrap;
+  }
+
+  .all:hover {
+    color: var(--accent);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+    padding: 22px 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    transition:
+      border-color 180ms ease,
+      transform 180ms var(--ease-out),
+      background 180ms ease;
+  }
+
+  .card:hover {
+    border-color: var(--accent);
+    background: var(--panel);
+    transform: translateY(-2px);
+  }
+
+  .meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .tag {
+    color: var(--lavender);
+    font: 500 0.95rem/1 var(--font-pixel);
+  }
+
+  .tag::before {
+    content: "> ";
+  }
+
+  .arrow {
+    color: var(--muted);
+    font-size: 1.05rem;
+    transition:
+      color 180ms ease,
+      transform 180ms var(--ease-out);
+  }
+
+  .card:hover .arrow {
+    color: var(--accent);
+    transform: translate(2px, -2px);
+  }
+
+  h3 {
+    font-size: clamp(1.15rem, 1.6vw, 1.35rem);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  .card p {
+    font-size: 0.94rem;
+    line-height: 1.55;
+  }
+
+  @media (max-width: 760px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
